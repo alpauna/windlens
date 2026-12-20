@@ -109,4 +109,4 @@ About 500 W, 24 V, three-phase, rated 400-500 rpm. **Not chosen yet:** listings 
 - A 24 V to 12 V converter, 20 A or more, so the existing 12 V motors, latch, pin, relays and ESP32 supplies carry over.
 - Brake relays rated for the new generator's short-circuit current.
 - The INA226 sensor still works (36 V maximum). Its shunt stays.
-- Firmware: `rpmClose = 480`, `rpmTrip = 580`, `battMax = 30.4`, `battMin = 21.0`, and rescale the battery divider. `rpmBrakeOk` must drop to about 190.
+- Firmware: `rpmClose = 480`, `rpmTrip = 580`, `battMax = 30.4`, `battMin = 21.0`. The 100k/10k battery divider can stay: 30.4 V reads as 2.8 V. `rpmBrakeOk` must drop to about 190.
