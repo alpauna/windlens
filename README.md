@@ -60,10 +60,21 @@ Why not a lower-speed one? A generator that reaches 12 V at 300 rpm (such as the
 ### Steel angle mount
 ![mount](cad/out/gen_mount.png)
 
-- `gen_plate.dxf`: 5 mm round plate with slotted generator holes.
+- `gen_plate.dxf`: 5 mm rear plate. Its slots take any four-hole pattern at 90° on a 100-148 mm bolt circle (M8 or smaller, with wide washers).
+- `gen_ring.dxf`: matching 5 mm front ring with a 60 mm centre hole, for generators whose holes are on the **shaft side**.
+
+  | Holes are on | Fit |
+  |---|---|
+  | Back | Rear plate only. Leave the ring and spacers off |
+  | Shaft side | Bolt the ring to that face, then tie it to the rear plate with four M8 threaded spacers outside the body |
+  | Both | Rear plate is enough. The ring is optional extra support |
+
+  - Cut the spacers to the measured distance between the two faces (67 mm on the drawing). Use countersunk M8 screws at the ring end, set flush, and thread-locker.
+  - The ring and its low-head bolts take up about 9.5 mm in front of the generator. Keep **at least 10 mm** between them and the nearest part of the blades, so nothing on the blades within about 20 mm of the generator's face. If your hub can't give that, don't use the ring.
+  - Generator screws must not go deeper than its threaded holes, or they can hit the windings.
 - Four legs of 20 x 20 x 3 mm steel angle (3/4 x 3/4 x 1/8 in works), 252 mm long, in an X. Two M6 bolts each at 10 and 38 mm from the inner end.
 - `gen_foot.dxf`: four 4 mm feet, rolled to the drum's inside curve and welded to the legs. Two M8 bolts each go through foot, drum wall and outer steel band.
-- A 4 mm shim space behind each foot centres the rotor. Plate rear-face position: 388 mm behind the drum's front edge.
+- A 4 mm shim space behind each foot centres the rotor. Plate front-face position: about 395 mm behind the drum's front edge (67 mm deep generator). Don't drill the drum until the hub is in hand: the shaft is only 31 mm long, so the hub sets the final position.
 - Prime and paint, or galvanize. Use lock nuts and check them after the first day.
 - Legs block about 7% of the airflow. They sit well behind the blades to limit noise.
 

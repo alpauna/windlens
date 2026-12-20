@@ -6,7 +6,7 @@ Only the generator's price was checked. Choose the generator and rotor first, si
 - Three-phase permanent magnet generator, white 150 mm pancake type, 12 V / 200 W / 750 rpm (**not** the 24 V version). Sources: [TVC-Mall](https://www.tvcmall.com/details/permanent-magnet-generator-12v-24v-100w-200w-high-efficiency-3-phase-electric-ac-alternator-200w-12v-skuc0014543c.html), [Walmart](https://www.walmart.com/ip/Permanent-magnet-generator-200W-low-speed-12V-3-phase-gearless-permanent-AC-generator-suitable-household-wind-turbines-water-turbines-easy-carry-Can/20229709618) (specs unconfirmed)
 - For the drill test: three-phase bridge rectifier, 35 A / 100 V or more, and a tachometer
 - 5-blade nylon set with a hub to fit its shaft, trimmed to 542 mm across, balanced
-- Mount: 5 mm plate (`gen_plate.dxf`), four 252 mm legs of 20 x 20 x 3 steel angle, four feet (`gen_foot.dxf`), M8 and M6 stainless bolts with lock nuts
+- Mount: 5 mm rear plate (`gen_plate.dxf`); for shaft-side holes also the 5 mm front ring (`gen_ring.dxf`), four M8 female threaded spacers cut to the generator depth (67 mm), four M8 countersunk and four M8 hex screws; four 252 mm legs of 20 x 20 x 3 steel angle, four feet (`gen_foot.dxf`), M8 and M6 stainless bolts with lock nuts
 
 **Test setup**
 - 2.5 in Schedule 40 **black** pipe (2.875 in OD), threaded: one 10 ft and one 5 ft piece, plus one weldable steel coupling

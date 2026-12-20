@@ -11,7 +11,7 @@ half_angle = 11; flare_l = 430; brim_h = 100; sheet = 3;
 /* rotor */
 tip_gap = 15; rotor_x = barrel_l/3; blades = 5;
 /* generator: 150 mm three-phase pancake. Bolt circle is scaled off a product photo: MEASURE IT */
-gen_d = 150; gen_l = 60; gen_gap = 32; gen_pcd = 140;
+gen_d = 150; gen_l = 67; gen_gap = 32; gen_pcd = 140;
 angle_w = 20; angle_t = 3; shim = 4; plate_x = barrel_l/3 + gen_gap + gen_l;
 /* printed lip */
 lip_n = 12; lip_len = 60; lip_in = 28; lip_out = 14; skirt = 40;
@@ -116,11 +116,22 @@ module rotor() translate([rotor_x,0,0]) {
   color("WhiteSmoke") { translate([gen_gap,0,0]) ax() cylinder(d=gen_d,h=gen_l); ax() cylinder(d=17,h=gen_gap); }
 }
 // ---------- generator mount: round plate, four steel angle legs in an X, feet bolted through drum and band ----------
-module gen_plate_2d() difference() {                // 5 mm steel
-  circle(d=gen_d+14);
-  circle(d=44);                                     // wires, rear bearing cap
-  for (i=[0:3]) rotate(i*90) hull() for (d=[-7,7]) translate([gen_pcd/2+d,0]) circle(d=8.5,$fn=24);   // generator
+rod_r = 88; front_ring = true;                      // front ring + 4 spacers: only needed if the generator's holes are on its shaft face
+module gen_face_2d(hole) difference() {              // slots take bolt circles from 100 to 148 mm, four holes at 90 degrees
+  union() { circle(d=gen_d+14); for (i=[0:3]) rotate(22.5+i*90) hull() { translate([rod_r,0]) circle(r=12); translate([60,0]) circle(r=16); } }
+  circle(d=hole);
+  for (i=[0:3]) rotate(i*90) hull() for (x=[50,74]) translate([x,0]) circle(d=8.5,$fn=24);   // generator
+  for (i=[0:3]) rotate(22.5+i*90) translate([rod_r,0]) circle(d=8.5,$fn=24);                 // spacers
+}
+module gen_plate_2d() difference() {                // 5 mm steel, rear. Hole: wires, bearing cap
+  gen_face_2d(44);
   for (i=[0:3]) rotate(45+i*90) for (r=[36,64]) translate([r,0]) circle(d=6.5,$fn=24);                // legs
+}
+module gen_ring_2d() gen_face_2d(60);               // 5 mm steel, shaft side. Countersink the four spacer holes on the rotor side
+module gen_front() translate([plate_x-gen_l,0,0]) ax() {
+  color("Orange") translate([0,0,-5]) linear_extrude(5) gen_ring_2d();
+  color("Silver") for (i=[0:3]) rotate(22.5+i*90) translate([rod_r,0,0]) cylinder(d=15,h=gen_l,$fn=6);
+  color("Black") for (i=[0:3]) rotate(i*90) translate([gen_pcd/2,0,-5-4.4]) cylinder(d=14,h=4.4,$fn=24);
 }
 module gen_foot_2d() difference() {                 // 4 mm steel, rolled to the drum's inside radius
   translate([-35,-20]) square([70,40]);
@@ -131,12 +142,13 @@ module gen_leg() difference() {                     // lies along +X, flat leaf 
   union(){ translate([leg_r0,-angle_w/2,0]) cube([leg_r1-leg_r0,angle_w,angle_t]); translate([leg_r0,angle_w/2-angle_t,0]) cube([leg_r1-leg_r0,angle_t,angle_w]); }
   for (r=[36,64]) translate([r,-1.5,-1]) cylinder(d=6.5,h=angle_t+2,$fn=24);
 }
-module gen_mount() translate([plate_x,0,0]) ax() {
+module front_ring_off() translate([plate_x,0,0]) ax() { linear_extrude(5) gen_plate_2d(); for (i=[0:3]) rotate(45+i*90) translate([0,0,5]) gen_leg(); }
+module gen_mount() { if (front_ring) gen_front(); translate([plate_x,0,0]) ax() {
   color("SteelBlue") linear_extrude(5) gen_plate_2d();
   for (i=[0:3]) rotate(45+i*90) { color("SlateGray") translate([0,0,5]) gen_leg();
     color("SteelBlue") intersection(){ translate([0,0,5-10]) difference(){ cylinder(r=ri-shim,h=40); translate([0,0,-1]) cylinder(r=ri-shim-4,h=42);} translate([0,-35,-20]) cube([400,70,80]); }
     color("Black") for (w=[-24,24]) rotate(w/ri*57.3) translate([ri-shim-12,0,15]) rotate([0,90,0]) cylinder(d=8,h=shim+12+wall+3+8,$fn=24); }
-}
+} }
 module bands() color("DarkSlateGray") for (x=[plate_x-5, pivot_x+170, 730]) translate([x,0,0]) ax() tube(ro,ro+3,40);
 module tail() {
   color("LightSlateGray") translate([715,0,tail_z]) ax() cylinder(d=26,h=1200);
@@ -253,6 +265,9 @@ else if (part=="yaw_unit") translate([-pivot_x,0,-deck_z]) yaw_unit();
 else if (part=="gen_mount") { gen_mount(); rotor(); %translate([rotor_x+20,0,0]) ax() tube(ri,ro,140); }
 else if (part=="gen_plate") gen_plate_2d();
 else if (part=="gen_foot") gen_foot_2d();
+else if (part=="gen_ring") gen_ring_2d();
+else if (part=="chk_front_rotor") intersection() { gen_front(); rotor(); }
+else if (part=="chk_front_legs") intersection() { gen_front(); translate([.01,0,0]) { front_ring_off(); } }
 else if (part=="yaw_disc") yaw_disc_2d();
 else if (part=="stop_arm") stop_arm_2d();
 else if (part=="deck") deck_2d();
