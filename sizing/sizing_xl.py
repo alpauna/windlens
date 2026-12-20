@@ -86,3 +86,14 @@ for soil in SOILS:
     v, sd, dp = best; W, b, t_, r_ = block(sd*.0254, dp*.0254, soil); ft3 = v/1728
     print(f"  {soil:24s} {sd} x {sd} in, {dp} in deep | {ft3/27:.2f} yd3, {ft3/.6:.0f} bags of 80 lb, {W/4.448:.0f} lbf | bearing {b*100:.0f}%, twist {t_:.1f}x, raising {r_:.1f}x")
 print(f"  six 1/2 in anchor bolts on 167 mm circle: {tq/.0835/6/4.448 + shear/6/4.448:.0f} lbf shear each; side force at base {shear/4.448:.0f} lbf")
+
+# ---- phase 2 electrics, 24 V ----
+tipr = D/2; per = TSR_RUN/tipr*60/(2*pi)          # rpm per m/s when loaded
+close, trip = 1000*.271/tipr, 1200*.271/tipr      # same blade tip speed as the small one's limits
+vc = close/per; pc = .5*RHO*A*vc**3*CP*ELEC
+w_ = trip*2*pi/60; R_DUMP = 1.0
+print(f"\n24 V electrics: tip radius {tipr*1e3:.0f} mm, {per:.0f} rpm per m/s | close {close:.0f} rpm, trip {trip:.0f} rpm ({w_*tipr:.0f} m/s tip)")
+print(f"  at the closing speed ({vc*2.237:.0f} mph): {pc*1.2:.0f}-{pc*2:.0f} W, {pc*2/26:.0f} A at 26 V (12 V would be {pc*2/13:.0f} A)")
+print(f"  charging should start near 11-15 mph: 26 V DC no-load at {per*5:.0f}-{per*6.7:.0f} rpm")
+print(f"  dump {R_DUMP} ohm at 28.8 V: {28.8/R_DUMP:.0f} A, {28.8**2/R_DUMP:.0f} W = {28.8**2/R_DUMP/(pc*2):.1f}x the most the turbine should make")
+print(f"  pull on a 0.25 kg blade at trip: {.25*.5*tipr*w_*w_/4.448:.0f} lbf")
