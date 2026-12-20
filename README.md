@@ -81,34 +81,26 @@ Why not a lower-speed one? A generator that reaches 12 V at 300 rpm (such as the
 ## Test setup: 15 ft guyed pole
 ![stand](cad/out/test_stand.png)
 
-A 15 ft pole of 2.5 in **Schedule 40** pipe (a 5 ft and a 10 ft piece) on a hinged base and a 3 in x 63 in ground screw. Three guys run from one ring, 4.1 m (13.5 ft) up, to three ground anchors 12 ft out and 120° apart. The barrel centre is about 16.7 ft up.
+A 15 ft pole of 3 in **Schedule 40** pipe (3.5 in actual outside diameter) (a 5 ft and a 10 ft piece) on a hinged base and a 3 in x 63 in ground screw. Three guys run from one ring, 4.1 m (13.5 ft) up, to three ground anchors 12 ft out and 120° apart. The barrel centre is about 16.7 ft up.
 
 | Wind | Side load on head | Wind load on worst guy, before pretension |
 |---|---|---|
-| 15 m/s (34 mph) | 128 N | 64 lbf |
-| 25 m/s (56 mph) | 355 N | 178 lbf |
-| 45 m/s (100 mph) | 1151 N | 575 lbf |
+| 15 m/s (34 mph) | 128 N | 66 lbf |
+| 25 m/s (56 mph) | 355 N | 184 lbf |
+| 45 m/s (100 mph) | 1151 N | 596 lbf |
 
 **The guys hold it up, not the ground screw.** Never let it stand without all three. Static loads only; have someone qualified review it.
 
 ### The pole: 5 ft + 10 ft, screwed and welded
-**Put the 5 ft piece at the bottom.** Bending is greatest near the guy ring and fades toward the hinge. In a 100 mph wind the joint then carries about 52% of what the threads alone can take, against 83% the other way up. The weld is extra margin.
+The 3 in pipe is more than this turbine needs. It is sized so the same pole can later carry the [larger one](docs/roadmap.md) without long gussets.
+
+**Put the 5 ft piece at the bottom.** Bending is greatest near the guy ring and fades toward the hinge. In a 100 mph wind the joint then carries about 32% of what the threads alone can take, against 50% the other way up. The weld is extra margin.
 
 - Use a **steel** coupling. Common malleable-iron ones are cast, and crack when welded like steel.
 - Buy black pipe. Galvanized gives off toxic zinc fumes when welded; if that's all you have, strip the zinc well back and weld outdoors with a respirator.
 - Tighten the threads fully, dry and free of oil or tape. Check both pieces are in line, tack at four points, check again, then run a full fillet round both ends of the coupling. Prime and paint.
 - Ream the cut ends inside so nothing can chafe the cable.
 - Cut the threads off the top end: the stub bushings need a clean bore, and the steel disc's collar welds there.
-
-### Long I-gussets on the pole
-![gussets](cad/out/xl_pole_gussets.png)
-
-Three 1-1/2 x 1-1/2 x 1/4 in steel tees, 2.16 m (7.1 ft) long, stems welded to the pole every 120°, from 2.30 m up from the pole's bottom end to 110 mm below its top. **This turbine doesn't need them.** They're welded on now so the pole can later carry the [larger one](docs/roadmap.md) without stripping paint.
-
-- `guy_ring.dxf` is cut in **three pieces** that fit between the tees, so the tees run through unbroken. Weld each piece to the pole and to the tees on both faces, guy holes midway between the tees.
-- Point one tee toward the side the pole lowers to.
-- 3/16 in fillets, both sides of the stem, 2 in every 6 in, continuous for 4 in at each end and at the ring. Swap between tees as you go so the pole doesn't bow. Taper the ends. Weld before painting, and have a qualified person review it.
-- They add about 23 kg (51 lb).
 
 ### The ground screw
 **Pick: American Ground Screw Model 3, 3 in x 63 in (IM3316), with the Model 5 six-hole circle flange for 3 in (IF53) and its set of three bolts.** Seen at [Tolutions Supply](https://tolutionssupply.com/products/model-3-icc-certified-ground-screw) on 2026-12-19 for $77.81 + [$23.25](https://tolutionssupply.com/products/model-5-six-hole-flange) + [$6.24](https://tolutionssupply.com/products/icc-bolts-for-ground-screw) = $107.30 before shipping.
@@ -117,7 +109,7 @@ It fits: the maker's drawing shows a 220 mm flange, 8 mm thick, with six 14 mm h
 
 | Load in a 100 mph wind | Needed | Allowed, silty sand | Allowed, sandy clay |
 |---|---|---|---|
-| Push-down | about 1010 lbf with guy tension | 2450 lbf | 8129 lbf |
+| Push-down | about 990 lbf with guy tension | 2450 lbf | 8129 lbf |
 | Sideways at the base | about 120 lbf | 1774 lbf | 2360 lbf |
 
 The allowed loads are from its certification report, [ICC-ES ESR-4226](https://icc-es.org/wp-content/uploads/report-directory/ESR-4226.pdf), for firm ground. Soft wet clay and loose sand hold less.
@@ -130,7 +122,7 @@ The allowed loads are from its certification report, [ICC-ES ESR-4226](https://i
 ### Anchors for clay and sand
 **Pick: three 8 in helix x 66 in anchors with a 1 in rod, hot-dip galvanized** ([Lifting.com](https://lifting.com/earth-anchor-helix-1x8x66.html), $77.99 each on 2026-12-19, in stock). Utility suppliers sell the same size as Chance PS816. The seller's ratings have no safety factor built in:
 
-| Soil class | 6 in x 66 in | **8 in x 66 in** | 8 in margin over 734 lbf |
+| Soil class | 6 in x 66 in | **8 in x 66 in** | 8 in margin over 747 lbf |
 |---|---|---|---|
 | 5: stiff clay, medium-dense coarse sand | 6500 lb | **11000 lb** | 15x |
 | 6: firm clay, loose to medium sand | 5000 lb | **9000 lb** | 12x |
@@ -182,11 +174,11 @@ Based on TIA-222 (the US tower standard) as reported in secondary sources, ASME 
 
 **Recheck** tension, plumb and safety wire after 24 hours, after the first strong wind, monthly while testing, and after heavy rain, drought or frost. Replace any bent turnbuckle or rusted or kinked strand.
 
-In a 100 mph wind the worst guy reaches about **734 lbf**: 5.4x margin on the strand, and a third of the turnbuckle's rating.
+In a 100 mph wind the worst guy reaches about **747 lbf**: 5.3x margin on the strand, and a third of the turnbuckle's rating.
 
 ### Soil notes
 - **Clay** softens when wet, and cracks and shrinks when dry. Test it wet. Re-check guy tension after heavy rain, drought and frost. The helix must sit below frost depth.
-- **Sand** loses about half its grip when waterlogged. Don't dig or loosen it; screw straight in. Put an 18 in square steel plate or paver under the base flange, since the pole pushes down with about 1010 lbf.
+- **Sand** loses about half its grip when waterlogged. Don't dig or loosen it; screw straight in. Put an 18 in square steel plate or paver under the base flange, since the pole pushes down with about 990 lbf.
 - If an anchor fails the test, use a bigger one (10 in x 66 in or 96 in) or add a second, at least 3 ft away.
 
 ### Putting it up
@@ -204,8 +196,8 @@ In a 100 mph wind the worst guy reaches about **734 lbf**: 5.4x margin on the st
 3. Drive the three guy anchors, then two temporary ones directly in line with the hinge bolt, one each side. Guy A, opposite the fall side, also anchors the winch.
 4. **Pull-test every guy anchor** along its guy line with a come-along and crane scale: **1000 lbf** for 5 minutes. It must not creep.
 5. With the pole down on a 2 ft trestle, fit the head. Lock it turned sideways so the brim clears the ground. Shut the gate and leave the rotor shorted.
-6. Raise it with an 8 ft gin pole at the base and a hand winch rated 1000 lb or more. The line pull starts at about 410 lbf. **The temporary lines on the hinge axis stop it falling sideways**; the normal guys go slack on the way up and won't. Don't lift it by hand.
-7. Pin the lower 16 mm bolt, then tension the guys as set out above. `guy_ring.dxf` (**10 mm**, three pieces) is welded to the pole and tees, both faces. Don't drill the pole for a bolt here: this is where it bends most.
+6. Raise it with an 8 ft gin pole at the base and a hand winch rated 1000 lb or more. The line pull starts at about 355 lbf. **The temporary lines on the hinge axis stop it falling sideways**; the normal guys go slack on the way up and won't. Don't lift it by hand.
+7. Pin the lower 16 mm bolt, then tension the guys as set out above. `guy_ring.dxf` (**10 mm**, one piece) is welded to the pole all round, both faces. Slide it on before welding the top collar. Don't drill the pole for a bolt here: this is where it bends most.
 8. Cable leaves through a grommeted hole near the base, with a drip loop. Drive a ground rod and bond the pole to it.
 
 Keep everyone **35 ft back** while raising or lowering it, and whenever the rotor is free to turn. Lower it if winds over 55 mph are forecast, or when you'll be away.
@@ -244,7 +236,11 @@ The motor is at the mast, not on the tail. A motorised tail only steers while wi
 - Backups: limit switches at ±300°, then a steel stop at about ±340°. The cable needs slack for one full turn each way.
 
 ### Mast
-The lazy Susan carries **weight only**. A 2 in Schedule 40 stub, 412 mm long, runs 350 mm down from the underside of the deck, inside the mast in two UHMW bushings. It takes the tipping load, about 510 N·m in a 45 m/s (100 mph) wind. Three brackets under the steel disc stop uplift.
+The lazy Susan carries **weight only**. A **2.5 in Schedule 40** stub (2.875 in OD), 412 mm long, runs 350 mm down from the underside of the deck, inside the mast in two UHMW bushings. It takes the tipping load, about 510 N·m in a 45 m/s (100 mph) wind. Three brackets under the steel disc stop uplift.
+
+**Fitting the stub.** There is only about 2.5 mm between the stub and the mast bore all round, and real pipe varies. Measure both first, grind the weld seam inside the mast smooth over the top 400 mm, and have the bushings cut to about 0.25 mm clearance per side. The stub must turn freely by hand.
+
+**Which lazy Susan.** Its opening must be at least **172 mm (6.8 in)** and its outside about 228 mm (9 in), because the lock pin passes through it. Some 9 in bearings have only a 4.5 in opening and will not fit.
 
 **Top gussets** (orange below, all 6 mm):
 - *Barrel side:* the stub is welded to `stub_plate.dxf` (8 mm), which bolts on top of the deck, with four `stub_gusset.dxf` at 45°. Both weld only to the stub and plate. The cable comes out of the stub with about 1.7 in to bend, so leave its edge smooth and bushed.
@@ -257,11 +253,12 @@ Maximum mast above the top guy ring, static load only:
 
 | Pipe | Length |
 |---|---|
+| **3 in Schedule 40 (3.5 in OD)** | **3.1 m (10 ft)** |
 | 2.5 in Schedule 40 (2.875 in OD) | 1.7 m (5.6 ft) |
 | 2.5 in OD, 0.120 wall | 0.6 m (2 ft) |
 | 2.5 in OD fence post, 0.065 wall | 0.2 m: don't |
 
-The stub fits only Schedule 40. Gusts, vibration and ice aren't included, so have someone qualified check the mast, guys and footing. Don't mount it on a house.
+Buy **pipe**, not tube: "3 in" tube with a 0.120 in wall is weaker than 2.5 in Schedule 40 pipe. The stub fits only Schedule 40. Gusts, vibration and ice aren't included, so have someone qualified check the mast, guys and footing. Don't mount it on a house.
 
 ## Build order
 
@@ -270,7 +267,7 @@ The stub fits only Schedule 40. Gusts, vibration and ice aren't included, so hav
 3. Fit the steel bands, then the generator mount. Check tip gap all round with the drum strapped in its saddles.
 4. Print 12 lip segments in ASA, standing on the skirt, 4 walls, 30% infill. Try one on the drum first: if the rim is fatter than the wall, change the skirt. Join with 6 mm dowels and ASA slurry, smooth, paint. Leave the slotted screws slightly loose for expansion.
 5. Cone: **ten** 10 in × 18 in flashing strips, overlapped. (Eight can't reach round a 29 in opening.) Add the brim in six sectors with splice plates, notched for the tail boom.
-6. Build the yaw unit on the bench. The steel disc needs a welded collar no wider than 120 mm; a stock floor flange blocks the lock pin. Pin one chain link to the disc.
+6. Build the yaw unit on the bench. The steel disc needs a welded collar no wider than 132 mm; a stock floor flange blocks the lock pin. Pin one chain link to the disc.
 7. Fit the gate frame and gate. Add a drain hole at the drum's low point.
 8. Find the balance point with everything fitted, then place the saddles.
 
@@ -298,7 +295,7 @@ pio run -e base_s3 -t upload             # base station, Freenove S3  (classic: 
 ```
 
 ## Future concept: two barrels, twice the diameter
-**Not ready to build.** After several months of testing this one, the plan is a 46 in version: two drums opened up and joined around three steel rings, on the same pole with long gussets and stronger guys. See [`docs/roadmap.md`](docs/roadmap.md).
+**Not ready to build.** After several months of testing this one, the plan is a 46 in version: two drums opened up and joined around three steel rings, on the same pole with stronger guys and a concrete base. See [`docs/roadmap.md`](docs/roadmap.md).
 
 ![concept](cad/out/xl_assembly.png)
 

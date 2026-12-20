@@ -40,7 +40,8 @@ F = max(front, side)
 print(f"\nSurvival {V_SURVIVE:.0f} m/s: q {q:.0f} Pa | head-on, gate shut {front:.0f} N | side-on {side:.0f} N ({side/4.448:.0f} lbf)")
 print(f"Overturning at bearing: {F*PIVOT_ARM:.0f} N.m")
 print("Max mast length above the top guy/support (S.F. 1.67 on yield, static load):")
-for name,od,w,fy in (("2.5in Sch 40 pipe (2.875 OD x .203)",.0730,.00516,241e6),
+for name,od,w,fy in (("3in Sch 40 pipe (3.5 OD x .216)",.0889,.00549,241e6),
+                     ("2.5in Sch 40 pipe (2.875 OD x .203)",.0730,.00516,241e6),
                      ("2.5in OD x .120 tube",.0635,.00305,241e6),
                      ("2.5in OD x .065 fence post",.0635,.00165,241e6)):
     S = pi*(od**4-(od-2*w)**4)/(32*od); M = S*fy/1.67
@@ -59,8 +60,7 @@ M=sum(a for _,a,_ in m); print(f"Estimated head mass {M:.0f} kg, balance point {
 # ---- test setup: 15 ft pole, 3 guys to 3 anchors, clay ----
 from math import atan2, cos
 MAST_T, GUY_H, GUY_R = 4.572, 4.10, 3.66          # pole, guy ring height, anchor distance (12 ft)
-HEAD_KG, PIPE_KG, PIPE_OD = 40, 39, 0.073
-TEE_KG, TEE_Z = 23, 3.38                           # long I-gussets welded to the pole
+HEAD_KG, PIPE_KG, PIPE_OD = 40, 52, 0.0889             # 3 in Schedule 40
 GIN = 2.4                                         # gin pole, 8 ft
 hub = MAST_T + PIVOT_ARM + 0.07
 print(f"\nTest setup: barrel axis {hub:.2f} m ({hub/.3048:.1f} ft) up, guys at {GUY_H} m to anchors {GUY_R} m out")
@@ -82,14 +82,14 @@ for d in (4, 6, 8):
                      ("loose wet sand", 9e3*depth*15), ("loose sand", 17e3*depth*15), ("dense sand", 18e3*depth*30)):
         out.append(f"{name} {qh*A_h/4.448:.0f} lbf SF {qh*A_h/T:.1f}")
     print(f"  {d} in: " + " | ".join(out))
-down = 9.81*(HEAD_KG+PIPE_KG+TEE_KG) + T*cos(atan2(GUY_R, GUY_H))
+down = 9.81*(HEAD_KG+PIPE_KG) + T*cos(atan2(GUY_R, GUY_H))
 print(f"Push-down on the base at {V_SURVIVE:.0f} m/s: {down:.0f} N ({down/4.448:.0f} lbf) plus guy preload")
-M = 9.81*(HEAD_KG*hub + PIPE_KG*MAST_T/2 + TEE_KG*TEE_Z); arm = GIN*GUY_R/sqrt(GIN**2+GUY_R**2)
+M = 9.81*(HEAD_KG*hub + PIPE_KG*MAST_T/2); arm = GIN*GUY_R/sqrt(GIN**2+GUY_R**2)
 print(f"Raising: {M:.0f} N.m at the hinge -> winch line {M/arm:.0f} N ({M/arm/4.448:.0f} lbf) with a {GIN} m gin pole")
 
 # ---- pole joint: 10 ft + 5 ft, steel coupling, threaded then welded ----
 _, _, Mr = guy(V_SURVIVE); w = 1.2*q*PIPE_OD
-root, bore = .0730-2*.00254, .0627                 # 2.5 in NPT, 8 threads/in, 2.5 mm deep
+root, bore = .0889-2*.00254, .0779                 # 3 in NPT, 8 threads/in, 2.5 mm deep
 allow = pi*(root**4-bore**4)/(32*root)*241e6/1.67
 print(f"Pole joint: threads alone (weld ignored) allow {allow:.0f} N.m")
 for name, x in (("5 ft piece at the bottom", 1.524), ("10 ft piece at the bottom", 3.048)):
@@ -103,6 +103,6 @@ worst = max(Hh, T0 + 2/3*Hh)                        # three equal guys, all stil
 vert = sin(atan2(GUY_H, GUY_R))
 print(f"\nGuys: pretension {T0:.0f} lbf = {T0/BREAK*100:.0f}% of breaking | allowed {.07*BREAK:.0f}-{.15*BREAK:.0f} lbf")
 print(f"  worst guy at {V_SURVIVE:.0f} m/s {worst:.0f} lbf, strand SF {BREAK/worst:.1f}, 1/2 in turnbuckle (2200 lb WLL) used {worst/2200*100:.0f}%")
-print(f"  push-down on base {9.81*(HEAD_KG+PIPE_KG+TEE_KG)/4.448 + 3*T0*vert:.0f} lbf")
+print(f"  push-down on base {9.81*(HEAD_KG+PIPE_KG)/4.448 + 3*T0*vert:.0f} lbf")
 for t in (6, 10):
     M = worst*4.448*vert*21.5; print(f"  guy ring {t} mm thick: bending {M/(50*t*t/6):.0f} MPa at the pole (mild steel yields near 250)")

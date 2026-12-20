@@ -1,6 +1,6 @@
 # Roadmap
 
-**Phase 1: one-barrel turbine** on the 15 ft x 2.5 in pole. Test for several months.
+**Phase 1: one-barrel turbine** on the 15 ft x 3 in pole. Test for several months.
 
 > **Phase 2 is a FUTURE CONCEPT. It is not ready to build**, and no phase 2 part should be cut from these files.
 
@@ -11,35 +11,24 @@
 - The gate shut fully every time, including power cuts and one real blow over 30 mph
 - The brake stopped the rotor every time, and no cable twist or yaw faults were left unexplained
 - Guys held tension, and no anchor crept
-- No cracks at the pole coupling, guy ring, top gussets or hinge
+- No cracks at the pole coupling, guy ring, short top gussets or hinge
 
 ## Same pole, bigger head
+The pole is **3 in Schedule 40 pipe** (3.5 in OD), built that way in phase 1. The percentages are of an allowable load that already includes a 1.67 safety factor.
 
-| Wind | Side load | Plain pole, % of allowable | Worst guy |
-|---|---|---|---|
-| 55 mph | 207 lbf | 49% | 794 lbf |
-| 70 mph | 335 lbf | 80% | 975 lbf |
-| 100 mph | 684 lbf | **162%** | 1470 lbf |
+| Wind | Side load | Pole at the guy ring | 2.5 in stub | Worst guy |
+|---|---|---|---|---|
+| 55 mph | 207 lbf | 30% | 29% | 798 lbf |
+| 70 mph | 335 lbf | 49% | 47% | 982 lbf |
+| 100 mph | 684 lbf | **100%** | 97% | 1484 lbf |
 
-Stronger guys do not fix this, because the pole bends most at the guy ring and the wires can't support what is above it. Long gussets do.
+**Still lower it when winds over 55 mph are forecast, or when nobody is there to do it.** At 100 mph there is nothing left beyond the safety factor, and wet-ground anchors may not hold.
 
-### Long gussets at the top
-![gussets](../cad/out/xl_pole_gussets.png)
+**Why 3 in and not long gussets.** The earlier 2.5 in pole reached about 160% at 100 mph and needed three 7.1 ft welded steel tees. The 3 in pipe does without them. If a reviewer wants more margin, the same tees (1-1/2 x 1-1/2 x 1/4 in) on the 3 in pole would bring it to about 50%, or 3 in Schedule 80 pipe to about 78%. Decide before painting.
 
-- **I-shaped:** three 1-1/2 x 1-1/2 x 1/4 in steel tees, 7.1 ft long, with the stem welded to the pole every 120°. Flange, stem and pole wall work together like an I-beam. They run from 2.30 m (7.5 ft) up to 110 mm (4.3 in) below the top.
-- They must be long. At 100 mph the plain pole is over its limit from the guy ring down to about 2.5 m, so short gussets at the ring would only move the weak spot.
-- The tees run **unbroken through slots in the guy ring** (`part="guy_ring_xl"`), 60° from the guys. Weld the ring to the pole and tees.
-- 3/16 in fillet welds, both sides of the stem, 2 in long every 6 in, continuous for the last 4 in at each end and at the ring. Alternate between tees so the pole doesn't bow. Keep the tapered ends: square ones start cracks. This weld pattern is a starting point for the reviewer, not a calculated design.
+**Pipe joint.** The 5 + 10 ft joint is at 38% at 100 mph if its weld is as strong as the pipe, and 73% on the threads alone.
 
-| At the guy ring, 100 mph | Bending, % of allowable | Added steel |
-|---|---|---|
-| Plain pole | about 160% | - |
-| Six flat bars | 72% | 25 kg |
-| **Three I-gussets** | **63%** | 23 kg |
-
-**Twisting (torsion).** The I-gussets add only about 1.4% twist stiffness, since open shapes resist twist poorly. The round pipe carries it: about 925 N.m (680 ft-lb) with the head locked in a 100 mph side wind, 28% of what the pipe allows. That assumes the wind load acts 0.3 m off the mast, which the new head design must confirm. The twist has to be held elsewhere:
-- **The 5 + 10 ft coupling** could unscrew without its full weld all round.
-- **The ground screw** could turn in soft ground, so phase 2 **requires a concrete base** instead.
+**Twisting.** About 925 N.m (680 ft-lb) with the head locked in a 100 mph side wind, 17% of what the pipe allows. That assumes the wind load acts 0.3 m off the mast, which the new head must confirm. The coupling still needs its full weld all round so it can't unscrew, and the ground screw could turn in soft ground, so phase 2 **requires a concrete base** instead.
 
 ### Concrete base: required, sized by soil
 ![base](../cad/out/xl_base.png)
@@ -60,14 +49,13 @@ Stronger guys do not fix this, because the pole bends most at the guy ring and t
 - Keep it on the same centre so the guy distances don't change: take the ground screw out first. The base does not replace the guys.
 - Call 811 before digging, and don't leave the hole open or climb into it.
 
-**Still lower it when winds over 55 mph are forecast, or when nobody is there to do it.** The gussets fix the pole only. The anchors in wet ground, the stub and the 5 + 10 ft joint remain limits: at 100 mph that joint is at 61% if its weld is as strong as the pipe, but 127% on the threads alone. Have a qualified person check that weld.
 
 ## Change for phase 2
 - Base: concrete, sized by soil as above. The ground screw is for phase 1 only
 - Guys: 1/4 in EHS (6650 lb) with matching 1/4 in grips and thimbles, about 500 lbf pretension. Keep the 1/2 in turnbuckles (2200 lb) and check the top shackles' rating
 - Anchors: pull-test each to 1200 lbf. In wet sand add a second anchor per guy, or go to 10 in
-- Raising: line pull about 870 lbf with the gussets, against 410, so a 2000 lb winch and a stronger gin pole
-- New head: slewing bearing or trailer hub, and a larger stub
+- Raising: line pull about 820 lbf, against 355, so a 2000 lb winch and a stronger gin pole
+- New head: slewing bearing or trailer hub. The 2.5 in stub is just strong enough (97% at 100 mph); a bigger bearing may replace it
 - Blades, generator, controller and battery: see below
 
 Static estimates only. Have someone qualified check them.

@@ -9,12 +9,11 @@ Only the generator's price was checked. Choose the generator and rotor first, si
 - Mount: 5 mm rear plate (`gen_plate.dxf`); for shaft-side holes also the 5 mm front ring (`gen_ring.dxf`), four M8 female threaded spacers cut to the generator depth (67 mm), four M8 countersunk and four M8 hex screws; four 252 mm legs of 20 x 20 x 3 steel angle, four feet (`gen_foot.dxf`), M8 and M6 stainless bolts with lock nuts
 
 **Test setup**
-- 2.5 in Schedule 40 **black** pipe (2.875 in OD), threaded: one 10 ft and one 5 ft piece, plus one weldable steel coupling
+- 3 in Schedule 40 **black** pipe (3.5 in OD; pipe, not tube), threaded: one 10 ft and one 5 ft piece, plus one weldable steel coupling
 - Ground screw: American Ground Screw Model 3, 3 x 63 in (IM3316) + Model 5 flange, 3 in (IF53) + three set bolts; six M12 bolts, 12 nuts; 18 in square plate or paver under it in sand
 - Three 8 in helix x 66 in x 1 in rod guy anchors, galvanized (or Chance PS816); two 6 in x 48 in anchors for the temporary raising lines
-- `base_plate.dxf` (10 mm), two `base_ear.dxf` (8 mm), four `base_gusset.dxf` (6 mm), removable front gusset: `front_web.dxf` (8 mm), `front_foot.dxf` (10 mm), `pole_tab.dxf` (8 mm), four M12 bolts, one 6 x 91 x 200 mm back plate, `guy_ring.dxf` (10 mm, three pieces); two 16 mm bolts
+- `base_plate.dxf` (10 mm), two `base_ear.dxf` (8 mm), four `base_gusset.dxf` (6 mm), removable front gusset: `front_web.dxf` (8 mm), `front_foot.dxf` (10 mm), `pole_tab.dxf` (8 mm), four M12 bolts, one 6 x 107 x 200 mm back plate, `guy_ring.dxf` (10 mm); two M16 x 140 mm bolts
 - Guys: 60 ft of 3/16 in EHS 1x7 guy strand; six 3/16 in preformed guy grips; six heavy thimbles to suit; three 1/2 x 12 in eye-and-jaw forged turnbuckles; three 5/16 in and three 1/2 in forged shackles; galvanized safety wire; tension gauge or crane scale. Rope and clips for two side lines
-- Pole gussets: three 1-1/2 x 1-1/2 x 1/4 in steel tees, 7.1 ft each (needed later for the larger turbine)
 - 8 ft gin pole, hand winch (1000 lb or more), come-along, crane scale, ground rod
 
 **Lens**
@@ -31,8 +30,8 @@ Only the generator's price was checked. Choose the generator and rotor first, si
 - 12 V electromagnet, about 25 N, on a lever latch of about 8:1
 
 **Yaw and mast**
-- 412 mm of 2 in Schedule 40 for the stub; UHMW bushings; `stub_plate.dxf` (8 mm), four `stub_gusset.dxf` and four `mast_gusset.dxf` (6 mm)
-- 9 in lazy Susan bearing, aluminium or stainless; spacer rings
+- 412 mm of 2.5 in Schedule 40 for the stub; thin UHMW bushings, about 2.2 mm wall, cut to fit; `stub_plate.dxf` (8 mm), four `stub_gusset.dxf` and four `mast_gusset.dxf` (6 mm)
+- 9 in lazy Susan bearing, aluminium or stainless, **opening 172 mm (6.8 in) or more**; spacer rings
 - Steel disc (`yaw_disc.dxf`, 4 mm); stop arm (`stop_arm.dxf`, 10 mm); welded collar; three hold-down brackets
 - #35 chain: 80 links round the disc; 10-tooth drive and 20-tooth sensor sprockets
 - 12 V worm gearmotor, 5-6 rpm, 6 N.m or more, through a torque limiter
