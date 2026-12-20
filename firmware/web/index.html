@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WindLens</title><link rel="icon" href="data:,">
+<style>
+:root{color-scheme:light;--page:#f5f5f4;--surface:#fff;--ink:#191919;--ink2:#666;--grid:#e4e4e2;--series:#257de0;--good:#0aac23;--warn:#fbb315;--crit:#dc3c3d}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--page:#101010;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;--series:#338ced}}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:16px;display:grid;gap:12px}
+h1{font-size:18px;margin:0}h2{font-size:14px;margin:0;font-weight:600}
+.card{background:var(--surface);border-radius:10px;padding:14px;min-width:0}
+.head{display:flex;gap:12px;align-items:flex-start}.icon{width:26px;height:26px;flex:none}
+.head p{margin:2px 0 0;color:var(--ink2)}.state{font-size:20px;font-weight:600}
+.tiles{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.tiles span,.facts dt{color:var(--ink2);font-size:13px}.tiles b{display:block;font-size:26px;font-weight:600}.tiles small{color:var(--ink2)}
+.facts{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:0}.facts dd{margin:0;font-weight:600}
+.range{display:flex;gap:6px}button{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--grid);border-radius:8px;padding:8px 14px;cursor:pointer}
+button[aria-pressed=true]{border-color:var(--ink);font-weight:600}
+.charts{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.plot{position:relative;outline-offset:4px}svg{display:block;width:100%;height:190px;touch-action:pan-y}svg text{fill:var(--ink2);font-size:11px}
+.tip{position:absolute;top:0;pointer-events:none;background:var(--surface);border:1px solid var(--grid);border-radius:8px;padding:6px 9px;font-size:12px;color:var(--ink2);white-space:nowrap}
+.tip b{display:block;color:var(--ink);font-size:14px}
+.note{color:var(--ink2);font-size:13px;margin:4px 0 0}.scroll{max-height:320px;overflow:auto;margin-top:10px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:13px}th,td{text-align:right;padding:4px 10px;border-bottom:1px solid var(--grid)}th{position:sticky;top:0;background:var(--surface)}th:first-child,td:first-child{text-align:left}
+</style></head><body><main>
+<h1>WindLens</h1>
+<section class="card head" aria-live="polite"><svg class="icon" id="icon" viewBox="0 0 26 26" aria-hidden="true"></svg><div><div class="state" id="state">Connecting…</div><p id="detail"></p></div></section>
+<section class="tiles" id="tiles"></section>
+<section class="card"><dl class="facts" id="facts"></dl></section>
+<div class="range" role="group" aria-label="Time range" id="range"></div>
+<section class="charts" id="charts"></section>
+<details class="card"><summary>Show the numbers as a table</summary><div class="scroll"><table><thead><tr><th>When</th><th>Power, W</th><th>Wind, mph</th><th>Rotor, rpm</th><th>Battery, V</th></tr></thead><tbody id="rows"></tbody></table></div></details>
+</main><script>
+const $=id=>document.getElementById(id),MPH=2.23694,NS='http://www.w3.org/2000/svg';
+const el=(t,txt,cls)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e};
+const sv=(t,a,txt)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;return e};
+const f=(v,d=0)=>v==null?'–':v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const STATES={running:['good','Running','Gate open, rotor turning freely.'],calm:['idle','Waiting for wind','Gate open, rotor braked until the wind picks up.'],
+ shut:['idle','Gate shut','Waiting for steady wind that is not too strong. It reopens after 10 quiet minutes.'],opening:['idle','Opening the gate','Rotor stays braked until the gate is ready.'],
+ spooling:['idle','Opening the gate','Paying the winch cord back out so the gate can drop freely.'],closing:['warn','Closing the gate','Too much wind or rotor speed.'],
+ offline:['crit','No signal from the turbine','The barrel unit is not reporting. Check the E-stop, its power and the Wi-Fi. Its protection does not depend on this page.']};
+const FAULTS={overspeed:'Rotor went over its trip speed.',gate:'The gate did not move or latch as expected.',battery:'Battery voltage is out of range, or the battery is disconnected.',
+ rpm_sensor:'No rotor speed reading in good wind.',wind_sensor:'Rotor turning but no wind reading.',yaw_sensor:'Cable twist sensor is not reading.',vane_sensor:'Wind vane is not reading.',
+ yaw_limit:'A twist limit switch tripped.',yaw_stall:'The turning motor ran but the barrel did not move.',yaw_reversed:'The barrel turned the wrong way.',mast_pin:'The mast lock pin did not move as expected.'};
+const ICON={good:['--good','M7 13l4 4 8-8'],idle:['--ink2','M8 13h10'],warn:['--warn','M13 7v7M13 18v.5'],crit:['--crit','M9 9l8 8M17 9l-8 8']};
+function status(s){
+  let [k,title,text]=STATES[s.state]||['crit','Unknown state',''];
+  if(s.state==='fault')[k,title,text]=['crit','Stopped by a fault',(FAULTS[s.fault]||'')+' Check the turbine, then press reset on the barrel unit.'];
+  $('state').textContent=title;$('detail').textContent=text;
+  const ic=$('icon');ic.replaceChildren(sv('circle',{cx:13,cy:13,r:12,fill:`var(${ICON[k][0]})`}),sv('path',{d:ICON[k][1],fill:'none',stroke:k==='warn'?'#191919':k==='idle'?'var(--surface)':'#fff','stroke-width':2.5,'stroke-linecap':'round'}));
+  const mph=s.wind_ms==null?null:s.wind_ms*MPH;
+  $('tiles').replaceChildren(...[['Power to battery',f(s.watts),'W',s.sensor_ok?f(s.amps,1)+' A':'Power sensor not reading'],['Wind',f(mph),'mph','30-second average'],['Rotor',f(s.rpm),'rpm','Gate shuts at 1,000'],
+   ['Battery',f(s.volts,1),'V',''],['Energy, last 24 h',f(s.wh_24h),'Wh',f(s.wh_total/1000,2)+' kWh in total']].map(([l,v,u,n])=>{const d=el('div',null,'card');const b=el('b',v+' ');b.append(el('small',u));d.append(el('span',l),b,el('small',n));return d}));
+  const yn=(v,a,b)=>v==null?'–':v?a:b,tw=s.twist_deg;
+  $('facts').replaceChildren(...[['Gate',s.gate_open==null?'–':s.gate_open?'Open':s.gate_shut?'Shut':'Part way'],['Rotor brake',yn(s.rotor_free,'Off','On')],['Mast lock',yn(s.mast_locked,'Locked','Released')],
+   ['Cable twist',tw==null?'–':Math.abs(tw)+'° '+(tw<0?'counter-clockwise':'clockwise')+' (turns back at 270°)'],['Wind off the nose',s.wind_off_nose_deg==null?'–':Math.abs(s.wind_off_nose_deg)+'°']].map(([a,b])=>{const d=el('div');d.append(el('dt',a),el('dd',b));return d}));
+}
+let hist=[],hours=24;
+const ago=m=>m<1?'now':m<60?m+' min ago':Math.floor(m/60)+' h '+(m%60?m%60+' min ':'')+'ago';
+function scale(max,min=0){const r=(max-min)||1,p=10**Math.floor(Math.log10(r/3)),s=[1,2,5,10].map(x=>x*p).find(x=>r/x<=4.5),t=[];const a=Math.floor(min/s)*s,b=Math.ceil(max/s)*s;for(let v=a;v<=b+s/9;v+=s)t.push(+v.toFixed(6));return t}
+function frame(card,title,note,X0,X1,ticksX,ticksY,fx){
+  card.append(el('h2',title));if(note)card.append(el('p',note,'note'));
+  const box=el('div',null,'plot');box.tabIndex=0;card.append(box);
+  const W=Math.max(280,card.clientWidth-28),H=190,L=44,R=12,T=14,B=24,s=sv('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':title});box.append(s);
+  const y0=ticksY[0],y1=ticksY.at(-1),x=v=>L+(v-X0)/(X1-X0)*(W-L-R),y=v=>H-B-(v-y0)/(y1-y0)*(H-T-B);
+  for(const v of ticksY){s.append(sv('line',{x1:L,x2:W-R,y1:y(v),y2:y(v),stroke:'var(--grid)'}),sv('text',{x:L-6,y:y(v)+4,'text-anchor':'end'},v.toLocaleString('en-US')))}
+  ticksX.forEach((v,i)=>s.append(sv('text',{x:x(v),y:H-6,'text-anchor':i===0?'start':i===ticksX.length-1?'end':'middle'},fx(v))));
+  return{box,s,x,y,W,H,T,B}
+}
+function tipper(p,pts,show){                      // pts sorted by px; pointer, touch and arrow keys
+  const tip=el('div',null,'tip');tip.hidden=true;p.box.append(tip);const mark=sv('g',{});p.s.append(mark);let cur=pts.length-1;
+  const at=i=>{cur=i;const q=pts[i];mark.replaceChildren(...show.marks(q));tip.replaceChildren(...show.text(q));tip.hidden=false;
+    const px=q.px/p.W*p.box.clientWidth;tip.style.left=Math.max(0,Math.min(px+10,p.box.clientWidth-tip.offsetWidth))+'px';if(px+10+tip.offsetWidth>p.box.clientWidth)tip.style.left=Math.max(0,px-10-tip.offsetWidth)+'px'};
+  const off=()=>{tip.hidden=true;mark.replaceChildren()};
+  p.s.onpointermove=e=>{const r=p.s.getBoundingClientRect(),mx=(e.clientX-r.left)/r.width*p.W,my=(e.clientY-r.top)/r.height*p.H;let b=0,bd=1e9;pts.forEach((q,i)=>{const d=Math.abs(q.px-mx)+(show.xy?Math.abs(q.py-my):0);if(d<bd){bd=d;b=i}});at(b)};
+  p.s.onpointerleave=off;p.box.onblur=off;p.box.onfocus=()=>{if(!p.box.matches(':hover'))at(cur)};
+  p.box.onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();at(Math.max(0,Math.min(pts.length-1,cur+d)))}};
+}
+function draw(){
+  const host=$('charts'),n=hours*60,rows=hist.slice(-n).map((r,i,a)=>({m:a.length-1-i,w:r[0],v:r[1],r:r[2],s:r[3]==null?null:r[3]*MPH}));
+  host.replaceChildren();
+  if(rows.length<2){host.append(el('p','Charts appear after the base station has run for a few minutes.','card note'));$('rows').replaceChildren();return}
+  const span=hours*60,tx=[0,1,2,3].map(i=>-span+i*span/3),fx=v=>v===0?'now':'-'+(span>=180?f(-v/60)+' h':f(-v)+' min');
+  // All cards go in first, so each chart is measured at its final width.
+  const cards=[0,1,2,3].map(()=>{const c=el('div',null,'card');host.append(c);return c});
+  const line=(title,key,unit,dp,fit)=>{
+    const card=cards.shift(),has=rows.filter(q=>q[key]!=null);
+    if(!has.length){card.append(el('h2',title),el('p','No data in this period.','note'));return}
+    const vs=has.map(q=>q[key]),hi=Math.max(...vs),lo=Math.min(...vs);
+    const p=frame(card,title,'',-span,0,tx,scale(fit?hi:Math.max(hi,1),fit?lo-.1:Math.min(0,lo)),fx);
+    let d='',pen=false;for(const q of rows){if(q[key]==null){pen=false;continue}d+=(pen?'L':'M')+p.x(-q.m).toFixed(1)+' '+p.y(q[key]).toFixed(1);pen=true}
+    p.s.append(sv('path',{d,fill:'none',stroke:'var(--series)','stroke-width':2,'stroke-linejoin':'round','stroke-linecap':'round'}));
+    tipper(p,has.map(q=>({px:p.x(-q.m),py:p.y(q[key]),q})),{marks:q=>[sv('line',{x1:q.px,x2:q.px,y1:p.T,y2:p.H-p.B,stroke:'var(--ink2)'}),sv('circle',{cx:q.px,cy:q.py,r:4,fill:'var(--series)',stroke:'var(--surface)','stroke-width':2})],text:q=>[el('b',f(q.q[key],dp)+' '+unit),el('span',ago(q.q.m))]});
+  };
+  line('Power to battery, W','w','W',1);line('Wind, mph','s','mph',1);line('Rotor speed, rpm','r','rpm',0);line('Battery, V','v','V',2,true);
+  const pts=rows.filter(q=>q.w!=null&&q.s!=null);
+  if(pts.length>1){const card=el('div',null,'card');card.style.gridColumn='1/-1';host.append(card);
+    const xt=scale(Math.max(5,...pts.map(q=>q.s))),p=frame(card,'Power at each wind speed, W','One dot per minute, wind in mph. Dots fall low when the battery is full and the controller is dumping power.',0,xt.at(-1),xt,scale(Math.max(1,...pts.map(q=>q.w)),Math.min(0,...pts.map(q=>q.w))),v=>f(v));
+    for(const q of pts)p.s.append(sv('circle',{cx:p.x(q.s),cy:p.y(q.w),r:4,fill:'var(--series)','fill-opacity':.25}));
+    tipper(p,pts.map(q=>({px:p.x(q.s),py:p.y(q.w),q})).sort((a,b)=>a.px-b.px),{xy:true,marks:q=>[sv('circle',{cx:q.px,cy:q.py,r:5,fill:'var(--series)',stroke:'var(--surface)','stroke-width':2})],text:q=>[el('b',f(q.q.w,1)+' W'),el('span',f(q.q.s,1)+' mph, '+ago(q.q.m))]});}
+  $('rows').replaceChildren(...rows.slice().reverse().map(q=>{const t=el('tr');t.append(el('td',ago(q.m)),el('td',f(q.w,1)),el('td',f(q.s,1)),el('td',f(q.r)),el('td',f(q.v,2)));return t}));
+}
+for(const h of[24,6,1]){const b=el('button',h===1?'1 hour':h+' hours');b.setAttribute('aria-pressed',h===hours);b.onclick=()=>{hours=h;for(const x of $('range').children)x.setAttribute('aria-pressed',x===b);draw()};$('range').append(b)}
+const get=u=>fetch(u,{signal:AbortSignal.timeout(8000)}).then(r=>{if(!r.ok)throw r.status;return r.json()});
+let miss=0;
+async function tick(){try{status(await get('/api/status'));miss=0}catch{if(++miss>2){$('state').textContent='Base station not answering';$('detail').textContent='The readings below are old. Check the base station power and your Wi-Fi.'}}setTimeout(tick,2000)}
+async function load(){try{hist=(await get('/api/history')).rows;if(!document.querySelector('.tip:not([hidden])'))draw()}catch{}setTimeout(load,60000)}
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(draw,200)});
+tick();load();
+</script></body></html>

@@ -1,0 +1,263 @@
+// WindLens parametric model. mm. Barrel axis = X, wind blows toward +X, Z up.
+// Choose a part:  openscad -D 'part="lip_segment"' -o lip.stl windlens.scad
+// 3D: assembly, section, lip_segment, yaw_unit, gen_mount, test_stand   2D (export .dxf): yaw_disc, deck, saddle, brim_sector, slat, stop_arm, gen_plate, gen_foot, base_plate, base_ear, base_gusset, pole_tab, front_web, front_foot, mast_gusset, stub_plate, stub_gusset, guy_ring
+part = "assembly";
+gate = 0.0;            // 0 = open (stowed on top), 1 = shut
+
+/* measure your drum */
+barrel_od = 590; wall = 9; barrel_l = 889;
+/* lens */
+half_angle = 11; flare_l = 430; brim_h = 100; sheet = 3;
+/* rotor */
+tip_gap = 15; rotor_x = barrel_l/3; blades = 5;
+/* generator: 150 mm three-phase pancake. Bolt circle is scaled off a product photo: MEASURE IT */
+gen_d = 150; gen_l = 60; gen_gap = 32; gen_pcd = 140;
+angle_w = 20; angle_t = 3; shim = 4; plate_x = barrel_l/3 + gen_gap + gen_l;
+/* printed lip */
+lip_n = 12; lip_len = 60; lip_in = 28; lip_out = 14; skirt = 40;
+/* yaw */
+pivot_x = 455; deck_z = -385; disc_d = 237.5; disc_t = 4; gap = 26; mast_od = 73; mast_id = 62.7; stub_od = 60.3;
+/* test setup. Ground screw: American Ground Screw Model 3 (76 x 1600) + Model 5 flange (220 dia, 6 x 14 mm on 167 mm) */
+mast_l = 4572; guy_z = 4100; guy_r = 3660;   // 15 ft pole, 12 ft to anchors
+ flange_pcd = 167; flange_n = 6; pole_gap = 25;   // under the pole, or its edge hits the flange bolts as it tilts
+pin_hi = 260; pin_lo = 60; flange_z = 84;   // top of flange: 60 in of the 63 in screw is buried
+/* gate */
+slat_n = 17; slat_p = 41; slat_w = 740; slat_t = 10; gate_x = -82; bend = 60;
+frame_x = [pivot_x-170-9-24, pivot_x+170+9];   // outer faces of the two saddles
+
+ri = barrel_od/2 - wall; ro = barrel_od/2;
+exit_r = ri + flare_l*tan(half_angle);
+tail_z = 440;
+$fn = 96;
+
+module ax() rotate([0,90,0]) children();           // local Z -> X
+module tube(r1,r2,h) difference(){ cylinder(r=r2,h=h); translate([0,0,-1]) cylinder(r=r1,h=h+2); }
+
+// ---------- lip: elliptical mouth in front of the drum, skirt over the outside ----------
+module lip_profile() {
+  c = ri + lip_in; n = 24;                          // nose at radius c
+  top = lip_out;
+  polygon(concat(
+    [for (i=[0:n]) let(a=90*i/n) [c - lip_in*cos(a), lip_len*sin(a)]],
+    [for (i=[1:n]) let(a=90*i/n) [c + top*sin(a), lip_len*cos(a)]],
+    [[ro + 0.5 + 3, -skirt], [ro + 0.5, -skirt], [ro + 0.5, 0]]));
+}
+module lip_ring(a=360) rotate_extrude(angle=a, $fn=180) lip_profile();
+module lip_segment() {
+  a = 360/lip_n; c = ri + lip_in;
+  difference() {
+    lip_ring(a);
+    // 6 mm dowels in both end faces
+    for (e=[0,a]) rotate([0,0,e]) for (p=[[c-12,14],[c+2,38]])
+      translate([p[0],0,p[1]]) rotate([90,0,0]) cylinder(d=6.2,h=30,center=true,$fn=24);
+    // skirt screws into the drum, slotted: HDPE moves about 3x more than ASA with temperature
+    for (f=[.25,.75]) rotate([0,0,a*f]) translate([ro,0,-skirt/2]) rotate([0,90,0])
+      hull() for (s=[-2,2]) translate([0,s,0]) cylinder(d=5.2,h=60,center=true,$fn=24);
+  }
+}
+
+// ---------- 2D cut parts ----------
+module yaw_disc_2d() difference() {                 // 4 mm steel, welded-collar mount (a stock floor flange fouls the pin). #35 chain, 80 links, wraps the rim
+  circle(d=disc_d, $fn=240);
+  circle(d=stub_od+3);
+  for (i=[0:23]) rotate(i*15) translate([70,0]) circle(d=12.5, $fn=32);   // index pin
+  for (i=[0:3]) rotate(i*90+7.5) translate([50,0]) circle(d=8.5, $fn=24);   // mast flange; one also takes the fixed stop pin
+  for (i=[0:5]) rotate(i*60+7.5) translate([104,0]) circle(d=5.5, $fn=24);  // lazy susan
+}
+module stop_arm_2d() difference() {                 // 10 mm steel, floats on the stub
+  union(){ circle(d=78); translate([0,-8]) square([58,16]); }
+  circle(d=stub_od+1.5);
+}
+module deck_2d() difference() {
+  translate([-210,-190]) square([420,380]);
+  circle(d=stub_od+1);
+  translate([70,0]) circle(d=13);
+  translate([0,137.5]) circle(d=22); translate([0,-153]) circle(d=14);   // drive 10T, sensor 20T
+  for (a=[45,180,315]) rotate(a) for (y=[-9,9]) translate([145,y]) circle(d=6.5,$fn=24);   // hold-down brackets
+  rotate(135) translate([50,0]) circle(d=8.5,$fn=24);                                    // moving stop pin
+  for (x=[-87,87], y=[-87,87]) translate([x,y]) circle(d=8.5,$fn=24);                     // stub plate
+  for (s=[-170,170], y=[-150,150]) translate([s,y]) circle(d=8.5,$fn=24);
+}
+// Top joints. Mast side (still): collar under the steel disc. Barrel side (turns): stub through a plate on the deck.
+module mast_gusset_2d() polygon([[8,0],[21,0],[21,-10],[6,-90],[0,-90],[0,-8]]);            // 6 mm, 4 off
+module stub_gusset_2d() polygon([[8,0],[58,0],[58,8],[8,34],[0,34],[0,8]]);                  // 6 mm, 4 off
+module stub_plate_2d() difference() {                // 8 mm steel, on top of the deck
+  translate([-102,-102]) square(204);
+  circle(d=stub_od+1);
+  translate([52,-19]) square([60,38]);               // clears the lock pin solenoid
+  for (x=[-87,87], y=[-87,87]) translate([x,y]) circle(d=8.5,$fn=24);
+}
+module mast_gussets() for (i=[0:3]) rotate(52.5+i*90) translate([mast_od/2,3,-18-gap-disc_t-12]) rotate([90,0,0]) linear_extrude(6) mast_gusset_2d();
+module stub_gussets() for (i=[0:3]) rotate(45+i*90) translate([stub_od/2,3,8]) rotate([90,0,0]) linear_extrude(6) stub_gusset_2d();
+module saddle_2d() difference() {
+  translate([-230,deck_z]) square([460,deck_z*-1-90]);
+  circle(r=ro+1.5);
+  for (y=[-200,200]) translate([y,deck_z+12]) circle(d=8.5,$fn=24);   // gate cross tube
+}
+module brim_sector_2d() difference() {              // 6 off, butt joints over splice plates
+  intersection(){ difference(){ circle(r=exit_r+brim_h,$fn=240); circle(r=exit_r,$fn=240);} polygon([[0,0],[2000,0],[1000,1732]]); }
+  for (a=[4,18,30,42,56]) rotate(a) translate([exit_r+14,0]) circle(d=5.2,$fn=24);
+}
+module slat_2d() difference() {                     // web of 40x10x1.5 aluminium channel
+  square([slat_w,40]);
+  for (i=[0:6]) translate([65+i*(slat_w-130-60)/6,14]) hull(){ translate([6,6]) circle(r=6,$fn=24); translate([54,6]) circle(r=6,$fn=24);}
+}
+
+// ---------- assembly bits ----------
+module barrel() color("RoyalBlue",0.9) ax() tube(ri,ro,barrel_l);
+module lip() color("DarkOrange") rotate([0,-90,0]) lip_ring();
+module flare() color("Silver") translate([barrel_l,0,0]) ax() difference() {
+  cylinder(r1=ri+2,r2=exit_r+2,h=flare_l); translate([0,0,-.1]) cylinder(r1=ri,r2=exit_r,h=flare_l+.2); }
+module brim() color("Gainsboro") translate([barrel_l+flare_l,0,0]) ax() tube(exit_r,exit_r+brim_h,sheet);
+module rotor() translate([rotor_x,0,0]) {
+  color("DimGray") { ax() cylinder(d=110,h=20,center=true); translate([-8,0,0]) scale([1.1,1,1]) difference(){ sphere(d=gen_d); translate([0,-100,-100]) cube(200); } }
+  color("White") for (i=[0:blades-1]) rotate([i*360/blades,0,0])
+    hull(){ translate([0,0,45]) rotate([0,0,35]) cube([6,62,1],center=true); translate([0,0,ri-tip_gap-1]) rotate([0,0,72]) cube([4,40,1],center=true); }
+  color("WhiteSmoke") { translate([gen_gap,0,0]) ax() cylinder(d=gen_d,h=gen_l); ax() cylinder(d=17,h=gen_gap); }
+}
+// ---------- generator mount: round plate, four steel angle legs in an X, feet bolted through drum and band ----------
+module gen_plate_2d() difference() {                // 5 mm steel
+  circle(d=gen_d+14);
+  circle(d=44);                                     // wires, rear bearing cap
+  for (i=[0:3]) rotate(i*90) hull() for (d=[-7,7]) translate([gen_pcd/2+d,0]) circle(d=8.5,$fn=24);   // generator
+  for (i=[0:3]) rotate(45+i*90) for (r=[36,64]) translate([r,0]) circle(d=6.5,$fn=24);                // legs
+}
+module gen_foot_2d() difference() {                 // 4 mm steel, rolled to the drum's inside radius
+  translate([-35,-20]) square([70,40]);
+  for (y=[-24,24]) translate([y,0]) circle(d=8.5,$fn=24);
+}
+leg_r0 = 26; leg_r1 = ri - shim - 4;                // leg runs from here to the back of the foot
+module gen_leg() difference() {                     // lies along +X, flat leaf on z=0, other leaf pointing downstream (+z)
+  union(){ translate([leg_r0,-angle_w/2,0]) cube([leg_r1-leg_r0,angle_w,angle_t]); translate([leg_r0,angle_w/2-angle_t,0]) cube([leg_r1-leg_r0,angle_t,angle_w]); }
+  for (r=[36,64]) translate([r,-1.5,-1]) cylinder(d=6.5,h=angle_t+2,$fn=24);
+}
+module gen_mount() translate([plate_x,0,0]) ax() {
+  color("SteelBlue") linear_extrude(5) gen_plate_2d();
+  for (i=[0:3]) rotate(45+i*90) { color("SlateGray") translate([0,0,5]) gen_leg();
+    color("SteelBlue") intersection(){ translate([0,0,5-10]) difference(){ cylinder(r=ri-shim,h=40); translate([0,0,-1]) cylinder(r=ri-shim-4,h=42);} translate([0,-35,-20]) cube([400,70,80]); }
+    color("Black") for (w=[-24,24]) rotate(w/ri*57.3) translate([ri-shim-12,0,15]) rotate([0,90,0]) cylinder(d=8,h=shim+12+wall+3+8,$fn=24); }
+}
+module bands() color("DarkSlateGray") for (x=[plate_x-5, pivot_x+170, 730]) translate([x,0,0]) ax() tube(ro,ro+3,40);
+module tail() {
+  color("LightSlateGray") translate([715,0,tail_z]) ax() cylinder(d=26,h=1200);
+  color("DarkSlateGray") translate([735,-15,ro]) cube([30,30,tail_z-ro]);
+  color("Crimson") translate([1640,-2,tail_z-200]) cube([330,4,400]);
+}
+// slat position along the track: s=0 bottom of opening, climbing, round the bend, back along the top
+module on_track(s) {
+  zc = 352; bot = -352; up = zc-bot; arc = PI*bend/2;
+  if (s < up) translate([gate_x,0,bot+s]) children();
+  else if (s < up+arc) translate([gate_x+bend,0,zc]) rotate([0,(s-up)/arc*90,0]) translate([-bend,0,0]) children();
+  else translate([gate_x+bend+s-up-arc,0,zc+bend]) rotate([0,90,0]) children();
+}
+module curtain() color("Goldenrod") for (i=[0:slat_n-1])
+  on_track((1-gate)*(slat_n*slat_p+8) + i*slat_p + 20)
+    rotate([90,0,90]) translate([-slat_w/2,-20,-slat_t/2]) difference() { linear_extrude(slat_t) slat_2d(); translate([-1,1.5,1.5]) cube([slat_w+2,37,20]); }
+module tracks() color("DarkSlateGray") for (m=[0,1]) mirror([0,m,0]) translate([0,slat_w/2-12,0]) {
+  translate([gate_x-12,8,deck_z-20]) cube([24,16,352-deck_z+20]);
+  translate([gate_x+bend,8,352]) rotate([-90,0,0]) rotate([0,0,180]) rotate_extrude(angle=90) translate([bend-12,0]) square([24,16]);
+  translate([gate_x+bend,8,352+bend-12]) cube([735,16,24]);
+  // box frame: uprights run from the bottom rail to the top rail
+  for (x=frame_x) translate([x,8,deck_z]) cube([24,16,352+bend-deck_z]);
+  translate([gate_x,8,deck_z]) cube([frame_x[1]-gate_x+24,16,24]);
+  // cross tubes, bolted to the saddle faces, carry the whole gate frame
+  for (x=frame_x) translate([x,-(slat_w/2-12),deck_z]) cube([24,slat_w/2-4,24]);
+}
+module wind_sensors() translate([650,300,0]) { color("DarkSlateGray") cylinder(d=20,h=760);
+  color("Black") translate([0,0,760]) { cylinder(d=40,h=45); for (a=[0,120,240]) rotate(a) translate([55,0,35]) sphere(d=38); translate([0,0,-60]) { translate([-70,-10,0]) cube([150,20,8]); translate([60,-2,0]) cube([60,4,60]);} } }
+module yaw_unit() translate([pivot_x,0,deck_z]) {
+  color("BurlyWood") translate([0,0,-18]) linear_extrude(18) deck_2d();
+  z = -18-gap;
+  color("Silver") translate([0,0,-18-gap]) tube(86,114,gap);                       // lazy susan + spacer rings
+  color("SteelBlue") translate([0,0,z-disc_t]) linear_extrude(disc_t) yaw_disc_2d();
+  color("Black") translate([0,0,z-disc_t/2-4]) tube(disc_d/2,disc_d/2+9,8);          // chain
+  color("Red") translate([0,0,z+8]) linear_extrude(10) stop_arm_2d();
+  color("Gray") { translate([0,0,-18-350]) tube(26,stub_od/2,350+18+8+36); translate([0,0,z-disc_t-12]) tube(mast_id/2,60,12); translate([0,0,z-disc_t-mast_l]) tube(mast_id/2,mast_od/2,mast_l); }
+  color("SteelBlue") linear_extrude(8) stub_plate_2d();
+  color("DarkOrange") { mast_gussets(); stub_gussets(); }
+  color("Green") { translate([0,137.5,z-disc_t/2-3]) cylinder(d=32,h=6); translate([0,137.5,z]) cylinder(d=10,h=gap+18); translate([-30,110,0]) cube([60,60,70]); }
+  color("Purple") { translate([0,-153,z-disc_t/2-3]) cylinder(d=62,h=6); translate([0,-153,z]) cylinder(d=6,h=gap+18); translate([0,-153,0]) cylinder(d=24,h=30); }
+  color("Gold") translate([70,0,z-disc_t]) { cylinder(d=12,h=70); translate([-15,-15,gap+22]) cube([30,30,38]); }
+  color("DarkOrange") for (a=[45,180,315]) rotate(a) { translate([132,-15,z-12]) cube([6,30,gap+12]); translate([132,-15,-18-6]) cube([24,30,6]); translate([106,-15,z-disc_t-9]) cube([32,30,5]); }
+}
+module cradle() { color("BurlyWood") for (s=[-170,170]) translate([pivot_x+s+9,0,0]) rotate([90,0,-90]) linear_extrude(18) saddle_2d();
+  color("DarkOliveGreen") translate([pivot_x-150,-186,deck_z]) cube([110,80,50]); }
+module assembly() { barrel(); lip(); flare(); brim(); rotor(); gen_mount(); bands(); tail(); curtain(); tracks(); wind_sensors(); cradle(); yaw_unit(); }
+
+// ---------- tilt-down test stand. Origin = ground at the mast ----------
+module base_plate_2d() difference() {               // 10 mm steel, bolts to the ground screw flange
+  translate([-120,-120]) square(240);
+  for (y=[-22,22]) translate([-mast_od/2-71,y]) circle(d=10.2,$fn=24);                // tap M12 for the front gusset
+  for (i=[0:flange_n-1]) rotate(i*360/flange_n+30) hull() for (d=[-12,12]) translate([flange_pcd/2+d,0]) circle(d=13.5,$fn=24);
+}
+module base_ear_2d() difference() {                 // 8 mm steel, 2 off, welded upright on the plate
+  translate([-40,0]) square([80,300]);
+  for (z=[pin_lo,pin_hi]) translate([0,z]) circle(d=16.5,$fn=32);
+}
+module base_gusset_2d() polygon([[12,0],[70,0],[70,12],[12,150],[0,150],[0,12]]);   // 6 mm steel, 4 off. Clipped corner clears the ear weld
+module base_gussets() for (m=[0,1]) mirror([0,m,0]) for (x=[-32,32])                // outside each ear, either side of the bolts
+  translate([x-3,mast_od/2+9,10]) rotate([90,0,90]) linear_extrude(6) base_gusset_2d();
+// Removable front gusset. 2D parts: X = distance out from the pole's surface, Y = height above the base plate.
+module pole_tab_2d() difference() {                  // 8 mm, welded to the pole
+  translate([0,60]) square([46,110]);
+  for (z=[85,145]) translate([26,z]) circle(d=13,$fn=24);
+}
+module front_web_2d() difference() {                 // 8 mm, welded upright on the foot
+  polygon([[14,10],[81,10],[81,30],[46,170],[8,170],[8,16]]);
+  for (z=[85,145]) translate([26,z]) hull() for (d=[-4,4]) translate([0,d]) circle(d=13,$fn=24);
+}
+module front_foot_2d() difference() {                // 10 mm, two M12 into tapped holes in the base plate
+  union() { translate([14,-18]) square([48,36]); translate([62,-36]) square([19,72]); }
+  for (y=[-22,22]) translate([71,y]) circle(d=13.5,$fn=24);
+}
+module on_front() translate([-mast_od/2,0,0]) mirror([1,0,0]) children();
+module pole_tab() on_front() translate([0,0,0]) rotate([90,0,0]) linear_extrude(8) pole_tab_2d();
+module front_gusset() on_front() { translate([0,8,0]) rotate([90,0,0]) linear_extrude(8) front_web_2d(); linear_extrude(10) front_foot_2d(); }
+module guy_ring_2d() difference() {                 // 10 mm steel, welded to the pole all round, both faces
+  circle(d=150); circle(d=mast_od+1);
+  for (a=[0,120,240]) rotate(a) translate([58,0]) circle(d=11,$fn=24);
+}
+module stand() {
+  color("Peru",0.35) translate([0,0,-12]) cylinder(r=guy_r+400,h=10);
+  color("Silver") { translate([0,0,-1524]) { cylinder(d1=8,d2=76,h=300); translate([0,0,300]) cylinder(d=76,h=1300); }
+    for (i=[0:8]) translate([0,0,-1400+i*90]) cylinder(d=120,h=5); translate([0,0,flange_z-8]) cylinder(d=220,h=8); }
+  translate([0,0,flange_z]) { color("SteelBlue") linear_extrude(10) base_plate_2d();
+    color("DarkOrange") base_gussets();
+    translate([0,0,10]) { color("Crimson") front_gusset(); color("Gray") pole_tab(); color("Black") on_front() for (z=[85,145]) translate([26,0,z]) rotate([90,0,0]) cylinder(d=12,h=44,center=true,$fn=24); }
+    color("SlateGray") for (y=[-mast_od/2-1-8, mast_od/2+1]) translate([0,y+8,10]) rotate([90,0,0]) linear_extrude(8) base_ear_2d();
+    color("SlateGray") translate([40,-mast_od/2-9,10]) cube([6,mast_od+18,200]);           // back plate; mast tilts over this side
+    color("Black") for (z=[pin_lo,pin_hi]) translate([0,60,10+z]) rotate([90,0,0]) cylinder(d=16,h=120); }
+  color("DarkOrange") translate([0,0,flange_z+10+pole_gap+1524-52]) tube(mast_od/2,41.5,105);   // welded pipe coupling, 5 ft piece below
+  color("SteelBlue") translate([0,0,guy_z]) linear_extrude(10) rotate(60) guy_ring_2d();
+  color("Black") for (a=[60,180,300]) rotate(a) hull() { translate([58,0,guy_z]) sphere(d=12,$fn=8); translate([guy_r,0,0]) sphere(d=12,$fn=8); }
+  color("Silver") for (a=[60,180,300]) rotate(a) translate([guy_r,0,0]) rotate([0,-41,0]) { translate([0,0,-1600]) cylinder(d=25.4,h=1676); translate([0,0,-1540]) cylinder(d=203,h=8); }
+}
+module test_stand() { stand(); translate([-pivot_x,0,flange_z+10+pole_gap+mast_l-(deck_z-18-gap-disc_t)]) assembly(); }
+
+if (part=="assembly") assembly();
+else if (part=="test_stand") test_stand();
+else if (part=="base_plate") base_plate_2d();
+else if (part=="base_ear") base_ear_2d();
+else if (part=="guy_ring") guy_ring_2d();
+else if (part=="mast_gusset") mast_gusset_2d();
+else if (part=="stub_plate") stub_plate_2d();
+else if (part=="stub_gusset") stub_gusset_2d();
+else if (part=="base_gusset") base_gusset_2d();
+else if (part=="pole_tab") pole_tab_2d();
+else if (part=="front_web") front_web_2d();
+else if (part=="front_foot") front_foot_2d();
+else if (part=="base") intersection() { union() { stand(); color("Gray") translate([0,0,flange_z+10+pole_gap]) tube(mast_id/2,mast_od/2,500); } translate([0,0,250]) cube([300,300,420],center=true); }
+else if (part=="section") { difference(){ union(){barrel(); lip(); flare(); brim();} translate([-500,-2000,-1000]) cube([3000,2000,2000]); } rotor(); gen_mount(); tail(); curtain(); cradle(); yaw_unit(); }
+else if (part=="lip_segment") lip_segment();
+else if (part=="yaw_unit") translate([-pivot_x,0,-deck_z]) yaw_unit();
+else if (part=="gen_mount") { gen_mount(); rotor(); %translate([rotor_x+20,0,0]) ax() tube(ri,ro,140); }
+else if (part=="gen_plate") gen_plate_2d();
+else if (part=="gen_foot") gen_foot_2d();
+else if (part=="yaw_disc") yaw_disc_2d();
+else if (part=="stop_arm") stop_arm_2d();
+else if (part=="deck") deck_2d();
+else if (part=="saddle") saddle_2d();
+else if (part=="brim_sector") brim_sector_2d();
+else if (part=="slat") slat_2d();
+
+echo(leg_length=leg_r1-leg_r0, plate_behind_front=plate_x, blockage_pct=100*4*angle_w*(ri-gen_d/2)/(PI*(ri*ri-gen_d*gen_d/4)));

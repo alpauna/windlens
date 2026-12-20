@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1540" font-family="system-ui, sans-serif" font-size="17" fill="#191919">
+<rect width="1200" height="1540" fill="#fff"/>
+<style>.h{font-size:21px;font-weight:600}.s{fill:#555;font-size:15px}.l{stroke:#888;stroke-width:1.2;fill:none}.w{stroke:#257de0;stroke-width:3;fill:none}.st{stroke:#555;stroke-width:2;fill:#ddd}.tb{stroke:#b84a10;stroke-width:2;fill:#f9d2bd}</style>
+<text x="30" y="38" class="h">1. Side view of one guy</text>
+<path d="M40 560H640" stroke="#9a7650" stroke-width="3"/><rect x="40" y="562" width="600" height="110" fill="#efe4d6"/>
+<rect x="104" y="70" width="14" height="490" class="st"/><rect x="72" y="548" width="78" height="10" class="st"/><rect x="96" y="120" width="30" height="8" class="st"/>
+<text x="134" y="92">Pole, 15 ft</text><text x="160" y="126">Guy ring, 13.5 ft up, welded</text>
+<path d="M124 126L466 488" class="w"/>
+<path d="M466 488L512 537" stroke="#b84a10" stroke-width="9"/><circle cx="524" cy="550" r="7" class="st"/>
+<path d="M524 552L610 643" stroke="#555" stroke-width="5"/><ellipse cx="606" cy="639" rx="26" ry="7" transform="rotate(-43 606 639)" class="st"/>
+<text x="330" y="300">3/16 in EHS strand</text><text x="330" y="322" class="s">one piece, no splices</text>
+<path d="M500 500L540 455" class="l"/><text x="470" y="424">Turnbuckle: one per guy,</text><text x="470" y="446">at the bottom only</text>
+<text x="300" y="640">Anchor rod in line</text><text x="300" y="661">with the guy, within 5°</text><path d="M480 634L562 606" class="l"/>
+<path d="M470 560A54 54 0 0 1 487 521" class="l" stroke-width="2"/><text x="425" y="546">49°</text>
+<path d="M111 588H524M111 580v16M524 580v16" class="l"/><text x="270" y="609">12 ft</text>
+<text x="690" y="38" class="h">2. Seen from above</text>
+<g transform="translate(920,330)">
+<path d="M0 0L-200 0M0 0L100 -173M0 0L100 173" class="w"/><path d="M0 -205V205" stroke="#777" stroke-width="2.5" stroke-dasharray="7 5"/>
+<rect x="-20" y="-20" width="40" height="40" class="st"/><circle r="8" fill="#555"/>
+<circle cx="-200" cy="0" r="10" class="tb"/><circle cx="100" cy="-173" r="10" class="tb"/><circle cx="100" cy="173" r="10" class="tb"/>
+<rect x="-7" y="-212" width="14" height="14" fill="#777"/><rect x="-7" y="198" width="14" height="14" fill="#777"/>
+<path d="M30 0H205" stroke="#dc3c3d" stroke-width="3"/><path d="M205 0l-14-8v16z" fill="#dc3c3d"/>
+<text x="-222" y="-20">A: winch side</text><text x="118" y="-168">B</text><text x="118" y="180">C</text>
+<text x="66" y="-12" fill="#b02a2b">Pole lowers this way</text><text x="66" y="24" class="s">keep clear, 35 ft</text>
+<text x="-222" y="-190" class="s">Temporary side line</text><text x="-222" y="-171" class="s">on the hinge axis</text><text x="-222" y="205" class="s">Temporary side line</text>
+<path d="M-60 0A60 60 0 0 1 30 -52" class="l"/><text x="-84" y="-52">120°</text></g>
+<text x="30" y="735" class="h">3. Turnbuckle, in order from anchor to guy</text>
+<g transform="translate(0,860)">
+<circle cx="90" cy="0" r="30" fill="none" stroke="#555" stroke-width="14"/><path d="M30 0H61" stroke="#555" stroke-width="16"/>
+<path d="M98 -9H160A20 20 0 0 1 180 -20M98 9H160A20 20 0 0 0 180 20" fill="none" stroke="#333" stroke-width="8"/><path d="M180 -32V32" stroke="#333" stroke-width="9"/>
+<circle cx="198" cy="0" r="19" fill="none" stroke="#b84a10" stroke-width="9"/><path d="M217 0H330" stroke="#b84a10" stroke-width="11" stroke-dasharray="3 2"/>
+<rect x="300" y="-24" width="300" height="48" rx="10" class="tb"/><rect x="340" y="-11" width="220" height="22" rx="8" fill="#fff" stroke="#b84a10" stroke-width="1.5"/>
+<path d="M340 0H385M515 0H560" stroke="#b84a10" stroke-width="11" stroke-dasharray="3 2"/><path d="M600 0H690" stroke="#b84a10" stroke-width="11" stroke-dasharray="3 2"/>
+<path d="M690 0l18 -20H760M690 0l18 20H760" fill="none" stroke="#b84a10" stroke-width="9"/><circle cx="748" cy="0" r="9" fill="#b84a10"/><path d="M748 -28V28" stroke="#b84a10" stroke-width="6"/>
+<path d="M815 0C790 -24 748 -26 736 -12Q730 0 736 12C748 26 790 24 815 0" fill="none" stroke="#777" stroke-width="5"/>
+<path d="M815 0H1000" stroke="#257de0" stroke-width="10" stroke-dasharray="9 3"/><path d="M1000 0H1170" class="w"/>
+<path d="M198 0C250 -52 330 -44 450 0S660 46 748 4M198 0C250 52 330 44 450 0S660 -46 748 -4" fill="none" stroke="#0a8a1c" stroke-width="2.5"/>
+<g text-anchor="middle"><text x="80" y="82">Anchor eye</text><text x="180" y="-62">1/2 in shackle</text><text x="180" y="-42" class="s">pin wired</text>
+<text x="215" y="58">Eye end</text><text x="450" y="-62">1/2 x 12 in turnbuckle</text><text x="450" y="-42" class="s">both threads visible inside the body</text>
+<text x="450" y="82" fill="#067016">Safety wire: figure-eight through the body and both ends</text><text x="748" y="82">Jaw end</text><text x="775" y="-42">Thimble</text>
+<text x="935" y="-42">Preformed guy grip</text><text x="1095" y="40">Guy strand</text></g></g>
+<text x="30" y="1000" class="h">4. How far to screw it in</text>
+<g transform="translate(0,1060)"><g class="tb"><rect x="40" y="-16" width="180" height="32" rx="7"/><rect x="450" y="-16" width="180" height="32" rx="7"/><rect x="860" y="-16" width="180" height="32" rx="7"/></g>
+<g stroke="#b84a10" stroke-width="8"><path d="M220 0H310M630 0H690M1040 0H1062"/></g>
+<text x="40" y="48">Start: about 3/4 open</text><text x="40" y="70" class="s">both ends fully threaded into the body</text>
+<text x="450" y="48">Finished: near half open</text><text x="450" y="70" class="s">350 lbf, room to adjust both ways</text>
+<text x="860" y="48" fill="#b02a2b">Not this: closed up</text><text x="860" y="70" class="s">strand is too long, re-make the end</text></g>
+<text x="30" y="1200" class="h">5. Only if you use U-bolt clips: "never saddle a dead horse"</text>
+<g transform="translate(30,1290)"><text x="0" y="-52" fill="#067016" font-weight="600">Right: saddle on the live side</text><path d="M60 -4C20 -14 12 40 60 30" fill="none" stroke="#777" stroke-width="9"/><path d="M500 0H70C10 -22 6 48 70 26H330" fill="none" stroke="#257de0" stroke-width="6"/><path d="M121 -22V34a9 9 0 0 0 18 0V-22" fill="none" stroke="#333" stroke-width="5"/><rect x="113" y="-17" width="34" height="13" rx="3" fill="#b84a10"/><rect x="116" y="-28" width="10" height="9" fill="#333"/><rect x="134" y="-28" width="10" height="9" fill="#333"/><path d="M241 -22V34a9 9 0 0 0 18 0V-22" fill="none" stroke="#333" stroke-width="5"/><rect x="233" y="-17" width="34" height="13" rx="3" fill="#b84a10"/><rect x="236" y="-28" width="10" height="9" fill="#333"/><rect x="254" y="-28" width="10" height="9" fill="#333"/>
+<text x="375" y="-14">Live side (pulls)</text><text x="342" y="32">Dead end (cut tail)</text>
+<text x="0" y="82" class="s">Saddle (orange) grips the long, loaded strand.</text><text x="0" y="104" class="s">U-bolt presses only on the short tail.</text></g>
+<g transform="translate(640,1290)"><text x="0" y="-52" fill="#b02a2b" font-weight="600">Wrong: saddle on the dead end</text><path d="M60 -4C20 -14 12 40 60 30" fill="none" stroke="#777" stroke-width="9"/><path d="M500 0H70C10 -22 6 48 70 26H330" fill="none" stroke="#257de0" stroke-width="6"/><path d="M121 48V-8a9 9 0 0 1 18 0V48" fill="none" stroke="#333" stroke-width="5"/><rect x="113" y="31" width="34" height="13" rx="3" fill="#b84a10"/><rect x="116" y="46" width="10" height="9" fill="#333"/><rect x="134" y="46" width="10" height="9" fill="#333"/><path d="M241 48V-8a9 9 0 0 1 18 0V48" fill="none" stroke="#333" stroke-width="5"/><rect x="233" y="31" width="34" height="13" rx="3" fill="#b84a10"/><rect x="236" y="46" width="10" height="9" fill="#333"/><rect x="254" y="46" width="10" height="9" fill="#333"/>
+<text x="375" y="-14">Live side (pulls)</text><text x="342" y="32">Dead end (cut tail)</text>
+<text x="0" y="82" class="s">The U-bolt crushes the loaded strand.</text><text x="0" y="104" class="s">Never alternate them either.</text></g>
+<text x="30" y="1450">Every clip faces the same way. Fit the one farthest from the loop first, then the one by the thimble, pull out the slack, then tighten.</text>
+<text x="30" y="1476">Retighten once the guy is under tension, and again after the first day. The preformed grips shown above need no clips.</text>
+</svg>
