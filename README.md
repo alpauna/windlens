@@ -287,6 +287,11 @@ pio run -t upload                        # barrel unit, Freenove S3   (classic: 
 pio run -e base_s3 -t upload             # base station, Freenove S3  (classic: -e base_esp32dev)
 ```
 
+## Future concept: two barrels, twice the diameter
+**Not ready to build.** After several months of testing this one, the plan is a 46 in version: two drums opened up and joined around three steel rings, on the same pole with long gussets and stronger guys. See [`docs/roadmap.md`](docs/roadmap.md).
+
+![concept](cad/out/xl_assembly.png)
+
 ## License
 MIT, see `LICENSE`. Designed with Claude, Anthropic's AI assistant.
 
