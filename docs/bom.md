@@ -3,7 +3,8 @@
 Only the generator's price was checked. Choose the generator and rotor first, since everything else fits around them.
 
 **Turbine** (details and checks in the README)
-- Three-phase permanent magnet generator, white 150 mm pancake type, 12 V / 200 W / 750 rpm
+- Three-phase permanent magnet generator, white 150 mm pancake type, 12 V / 200 W / 750 rpm (**not** the 24 V version). Sources: [TVC-Mall](https://www.tvcmall.com/details/permanent-magnet-generator-12v-24v-100w-200w-high-efficiency-3-phase-electric-ac-alternator-200w-12v-skuc0014543c.html), [Walmart](https://www.walmart.com/ip/Permanent-magnet-generator-200W-low-speed-12V-3-phase-gearless-permanent-AC-generator-suitable-household-wind-turbines-water-turbines-easy-carry-Can/20229709618) (specs unconfirmed)
+- For the drill test: three-phase bridge rectifier, 35 A / 100 V or more, and a tachometer
 - 5-blade nylon set with a hub to fit its shaft, trimmed to 542 mm across, balanced
 - Mount: 5 mm plate (`gen_plate.dxf`), four 252 mm legs of 20 x 20 x 3 steel angle, four feet (`gen_foot.dxf`), M8 and M6 stainless bolts with lock nuts
 

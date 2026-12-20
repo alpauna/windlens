@@ -45,6 +45,8 @@ At a 5 m/s *average* that is about 250 Wh/day at 1.5x gain, less roughly 70 Wh/d
 
 **Pick: the white 150 mm three-phase pancake generator, 12 V / 200 W, 750 rpm** ([listing](https://www.tvcmall.com/details/permanent-magnet-generator-12v-24v-100w-200w-high-efficiency-3-phase-electric-ac-alternator-200w-12v-skuc0014543c.html), $72.97 before shipping on 2026-12-19; sold under many names). It is small enough to sit in the airflow and its speed suits a 21 in rotor.
 
+Second source: [Walmart, 200 W 12 V three-phase](https://www.walmart.com/ip/Permanent-magnet-generator-200W-low-speed-12V-3-phase-gearless-permanent-AC-generator-suitable-household-wind-turbines-water-turbines-easy-carry-Can/20229709618). It looks like the same type, but its speed, size and bolt pattern are unconfirmed, so check for 750 rpm, a pancake body and face mounting holes. **Order the 12 V version, not 24 V**: on a 12 V battery the 24 V winding would hold the rotor near half speed and stall it in good wind.
+
 Why not a lower-speed one? A generator that reaches 12 V at 300 rpm (such as the foot-mounted WindZilla) pins this small rotor near that speed on a 12 V battery and stalls it in good wind.
 
 **Check it before cutting any steel:**
