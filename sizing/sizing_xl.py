@@ -43,15 +43,46 @@ print(f"  pole reaches its allowable at {V*(P0/M0)**.5*2.237:.0f} mph, 2 in stub
 M = G*(HEAD_KG*hub + PIPE_KG*2.286); gin = 2.4; a = gin*gr/(gin**2+gr**2)**.5
 print(f"  raising line {M/a/4.448:.0f} lbf (small one 321) | push-down on base {(G*(HEAD_KG+PIPE_KG)/4.448 + 3*T0*gh/(gh*gh+gr*gr)**.5):.0f} lbf of 2450 allowed in silty sand")
 
-# ---- long gussets: six 1-1/2 x 1/4 in flat bars welded along the pole, through the guy ring ----
-t, h, po, pw, n = 6.35, 38.1, 73.0, 5.16, 6
-Ip = pi*(po**4-(po-2*pw)**4)/64; d = po/2+h/2
-I = Ip + n/2*(t*h**3/12 + t**3*h/12 + t*h*d*d); Mg = I/(po/2+h)*241/1.67/1000   # N.m, same 1.67 margin as above
-top, joint = 4.572, 1.524
+# ---- long I-gussets: steel tees, stem welded to the pole, so flange + stem + pole wall act as an I ----
+po, pw = 73.0, 5.16; Ip = pi*(po**4-(po-2*pw)**4)/64
+top, joint, lo_bar, hi_bar = 4.572, 1.524, 2.30, 4.572-0.11
 Mz = lambda z: M0*z/gh if z <= gh else F0*(hub-z)
-low = gh*P0/M0; lo_bar, hi_bar = 2.30, top-0.11
-print(f"\nGussets at 100 mph: plain pole {M0/P0*100:.0f}% at the guy ring -> {M0/Mg*100:.0f}% with gussets")
-print(f"  plain pole is over its limit down to {low:.2f} m, so run them from {lo_bar} m to {hi_bar:.2f} m ({(hi_bar-lo_bar)/.3048:.1f} ft); plain pole just below: {Mz(lo_bar)/P0*100:.0f}%")
-kg = n*(hi_bar-lo_bar)*t*h*7850/1e6
-print(f"  added steel {kg:.0f} kg; raising line {(M+G*kg*(hi_bar+lo_bar)/2)/a/4.448:.0f} lbf | 5+10 ft joint {Mz(joint)/allow(.0730,.00516)*100:.0f}% as full pipe, {Mz(joint)/1215*100:.0f}% on threads alone")
-print(f"  2 in stub still {F0*ARM/S0*100:.0f}%: needs the new head")
+def rib(n, h, t, b):                               # n ribs, total height h, thickness t, flange width b (0 = flat bar)
+    web = h-(t if b else 0); parts = [(web*t, po/2+web/2, t*web**3/12)] + ([(b*t, po/2+h-t/2, b**3*t/12)] if b else [])
+    I = Ip + n/2*sum(a*r*r+i for a, r, i in parts); area = sum(a for a,_,_ in parts)
+    Jadd = n*(web*t**3 + b*t**3)/3
+    return I/(po/2+h)*241/1.67/1000, n*area*(hi_bar-lo_bar)*7850/1e6, Jadd
+print(f"\nGussets at 100 mph. Plain pole {M0/P0*100:.0f}% at the guy ring, over its limit down to {gh*P0/M0:.2f} m; just below the gussets {Mz(lo_bar)/P0*100:.0f}%")
+for name, a in (("six flat bars 1-1/2 x 1/4", (6,38.1,6.35,0)), ("three tees 1-1/2 x 1-1/2 x 1/4", (3,38.1,6.35,38.1)), ("six tees 1-1/2 x 1-1/2 x 1/4", (6,38.1,6.35,38.1))):
+    m, kg, J = rib(*a)
+    print(f"  {name:32s} bending {M0/m*100:3.0f}% | {kg:3.0f} kg | raising line {(M+G*kg*(hi_bar+lo_bar)/2)/a_/4.448 if (a_:=gin*gr/(gin**2+gr**2)**.5) else 0:.0f} lbf | twist stiffness +{J/(2*Ip)*100:.1f}%")
+Tall = 0.4*241*2*Ip/(po/2)/1000; arm = 0.30        # arm: ASSUMED offset of the side load from the mast with the head locked
+print(f"  torsion: plain pipe allows {Tall:.0f} N.m; locked head at 100 mph about {F0*arm:.0f} N.m ({F0*arm*.7376:.0f} ft-lb) = {F0*arm/Tall*100:.0f}%")
+print(f"  5+10 ft joint bending {Mz(joint)/P0*100:.0f}% as full pipe, {Mz(joint)/1215*100:.0f}% on threads alone | 2 in stub still {F0*ARM/S0*100:.0f}%")
+
+# ---- REQUIRED for the large one: concrete base, sized by soil ----
+gv = gh/(gh*gh+gr*gr)**.5; T100 = (F0*hub + drag*2.286)/gh/ang/4.448
+down = G*(HEAD_KG+PIPE_KG+23) + 4.448*gv*max(3*T0, T0+T100)
+tq = F0*arm; shear = F0*(hub-gh)/gh + drag/2
+pull = 870*4.448; UP = 0.102                       # raising line pull, N; block stands 4 in above ground
+# allowable bearing psf | side grip kPa for clay (top 0.3 m ignored) | strength cu kPa | sand: unit weight kN/m3, K0*tan(delta), Kp | buoyancy factor
+SOILS = {"stiff clay": (1500, 25, 50, None, 1), "soft or wet clay": (1000, 10, 12, None, 1),
+         "dense, dry sand": (2000, 0, 0, (18, .20, 3.7), 1), "loose sand, drained": (1500, 0, 0, (16, .18, 2.8), 1),
+         "loose sand, waterlogged": (1000, 0, 0, (9, .18, 2.5), .58)}
+def block(side, deep, soil):
+    qa, grip, cu, sand, buoy = SOILS[soil]; W = side*side*(deep+UP)*2350*G
+    tw = W*buoy*.30*.38*side; tip = W*buoy*side/2
+    if sand:
+        g, kt, kp = sand; g *= 1e3
+        tw += 4*side*deep*.5*g*deep*kt*side/2; tip += .5*kp*g*deep**2*side*deep/3
+    else:
+        d = deep-.3; tw += 4*side*d*grip*1e3*side/2; tip += 2*cu*1e3*side*d*d/2
+    return W, (W+down)/side**2/47.88/qa, tw/tq, tip/(pull*(deep+UP+.07))
+print("\nConcrete base by soil: smallest block with bearing under 100%, twist 2.5x, tipping while raising 2x")
+for soil in SOILS:
+    best = min(((sd*sd*(dp+4), sd, dp) for sd in (24,30,36,42,48) for dp in (36,42,48)
+        if (lambda r: r[1] <= 1 and r[2] >= 2.5 and r[3] >= 2)(block(sd*.0254, dp*.0254, soil))), default=None)
+    if not best: print(f"  {soil}: none"); continue
+    v, sd, dp = best; W, b, t_, r_ = block(sd*.0254, dp*.0254, soil); ft3 = v/1728
+    print(f"  {soil:24s} {sd} x {sd} in, {dp} in deep | {ft3/27:.2f} yd3, {ft3/.6:.0f} bags of 80 lb, {W/4.448:.0f} lbf | bearing {b*100:.0f}%, twist {t_:.1f}x, raising {r_:.1f}x")
+print(f"  six 1/2 in anchor bolts on 167 mm circle: {tq/.0835/6/4.448 + shear/6/4.448:.0f} lbf shear each; side force at base {shear/4.448:.0f} lbf")

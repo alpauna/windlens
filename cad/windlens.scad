@@ -228,6 +228,13 @@ module front_gusset() on_front() { translate([0,8,0]) rotate([90,0,0]) linear_ex
 module guy_ring_2d() difference() {                 // 10 mm steel, welded to the pole all round, both faces
   circle(d=150); circle(d=mast_od+1);
   for (a=[0,120,240]) rotate(a) translate([58,0]) circle(d=11,$fn=24);
+  for (a=[60,180,300]) rotate(a) { translate([0,-3.5]) square([100,7]); translate([mast_od/2+tee-7,-20]) square([60,40]); }   // tees run straight through
+}
+// three 1-1/2 x 1-1/2 x 1/4 in steel tees, stem welded to the pole; heights from the pole's bottom end
+tee = 38.1; tee_lo = 2300; tee_hi = 4462;
+module tees() for (a=[0:120:240]) rotate(a) {
+  translate([mast_od/2,3.175,0]) rotate([90,0,0]) linear_extrude(6.35) polygon([[0,tee_lo],[4,tee_lo],[tee,tee_lo+150],[tee,tee_hi-60],[4,tee_hi],[0,tee_hi]]);
+  translate([mast_od/2+tee-6.35,0,0]) rotate([90,0,90]) linear_extrude(6.35) polygon([[-6,tee_lo+150],[6,tee_lo+150],[19,tee_lo+220],[19,tee_hi-100],[6,tee_hi-60],[-6,tee_hi-60],[-19,tee_hi-100],[-19,tee_lo+220]]);
 }
 module stand() {
   color("Peru",0.35) translate([0,0,-12]) cylinder(r=guy_r+400,h=10);
@@ -241,6 +248,7 @@ module stand() {
     color("Black") for (z=[pin_lo,pin_hi]) translate([0,60,10+z]) rotate([90,0,0]) cylinder(d=16,h=120); }
   color("DarkOrange") translate([0,0,flange_z+10+pole_gap+1524-52]) tube(mast_od/2,41.5,105);   // welded pipe coupling, 5 ft piece below
   color("SteelBlue") translate([0,0,guy_z]) linear_extrude(10) rotate(60) guy_ring_2d();
+  color("DarkOrange") translate([0,0,flange_z+10+pole_gap]) tees();
   color("Black") for (a=[60,180,300]) rotate(a) hull() { translate([58,0,guy_z]) sphere(d=12,$fn=8); translate([guy_r,0,0]) sphere(d=12,$fn=8); }
   color("Silver") for (a=[60,180,300]) rotate(a) translate([guy_r,0,0]) rotate([0,-41,0]) { translate([0,0,-1600]) cylinder(d=25.4,h=1676); translate([0,0,-1540]) cylinder(d=203,h=8); }
 }
@@ -251,6 +259,8 @@ else if (part=="test_stand") test_stand();
 else if (part=="base_plate") base_plate_2d();
 else if (part=="base_ear") base_ear_2d();
 else if (part=="guy_ring") guy_ring_2d();
+else if (part=="chk_tees") intersection() { translate([0,0,flange_z+10+pole_gap]) tees(); union() { translate([0,0,guy_z]) linear_extrude(10) rotate(60) guy_ring_2d(); translate([0,0,flange_z+10+pole_gap+mast_l+disc_t+gap+18]) mast_gussets();
+  for (a=[60,180,300]) rotate(a) translate([58,0,guy_z-4]) rotate([0,180-41,0]) cylinder(d=30,h=150,$fn=24); } }
 else if (part=="mast_gusset") mast_gusset_2d();
 else if (part=="stub_plate") stub_plate_2d();
 else if (part=="stub_gusset") stub_gusset_2d();

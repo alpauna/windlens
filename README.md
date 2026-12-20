@@ -100,6 +100,16 @@ A 15 ft pole of 2.5 in **Schedule 40** pipe (a 5 ft and a 10 ft piece) on a hing
 - Ream the cut ends inside so nothing can chafe the cable.
 - Cut the threads off the top end: the stub bushings need a clean bore, and the steel disc's collar welds there.
 
+### Long I-gussets on the pole
+![gussets](cad/out/xl_pole_gussets.png)
+
+Three 1-1/2 x 1-1/2 x 1/4 in steel tees, 2.16 m (7.1 ft) long, stems welded to the pole every 120°, from 2.30 m up from the pole's bottom end to 110 mm below its top. **This turbine doesn't need them.** They're welded on now so the pole can later carry the [larger one](docs/roadmap.md) without stripping paint.
+
+- `guy_ring.dxf` is cut in **three pieces** that fit between the tees, so the tees run through unbroken. Weld each piece to the pole and to the tees on both faces, guy holes midway between the tees.
+- Point one tee toward the side the pole lowers to.
+- 3/16 in fillets, both sides of the stem, 2 in every 6 in, continuous for 4 in at each end and at the ring. Swap between tees as you go so the pole doesn't bow. Taper the ends. Weld before painting, and have a qualified person review it.
+- They add about 23 kg (51 lb).
+
 ### The ground screw
 **Pick: American Ground Screw Model 3, 3 in x 63 in (IM3316), with the Model 5 six-hole circle flange for 3 in (IF53) and its set of three bolts.** Seen at [Tolutions Supply](https://tolutionssupply.com/products/model-3-icc-certified-ground-screw) on 2026-12-19 for $77.81 + [$23.25](https://tolutionssupply.com/products/model-5-six-hole-flange) + [$6.24](https://tolutionssupply.com/products/icc-bolts-for-ground-screw) = $107.30 before shipping.
 
@@ -107,7 +117,7 @@ It fits: the maker's drawing shows a 220 mm flange, 8 mm thick, with six 14 mm h
 
 | Load in a 100 mph wind | Needed | Allowed, silty sand | Allowed, sandy clay |
 |---|---|---|---|
-| Push-down | about 960 lbf with guy tension | 2450 lbf | 8129 lbf |
+| Push-down | about 1010 lbf with guy tension | 2450 lbf | 8129 lbf |
 | Sideways at the base | about 120 lbf | 1774 lbf | 2360 lbf |
 
 The allowed loads are from its certification report, [ICC-ES ESR-4226](https://icc-es.org/wp-content/uploads/report-directory/ESR-4226.pdf), for firm ground. Soft wet clay and loose sand hold less.
@@ -176,7 +186,7 @@ In a 100 mph wind the worst guy reaches about **734 lbf**: 5.4x margin on the st
 
 ### Soil notes
 - **Clay** softens when wet, and cracks and shrinks when dry. Test it wet. Re-check guy tension after heavy rain, drought and frost. The helix must sit below frost depth.
-- **Sand** loses about half its grip when waterlogged. Don't dig or loosen it; screw straight in. Put an 18 in square steel plate or paver under the base flange, since the pole pushes down with about 960 lbf.
+- **Sand** loses about half its grip when waterlogged. Don't dig or loosen it; screw straight in. Put an 18 in square steel plate or paver under the base flange, since the pole pushes down with about 1010 lbf.
 - If an anchor fails the test, use a bigger one (10 in x 66 in or 96 in) or add a second, at least 3 ft away.
 
 ### Putting it up
@@ -194,8 +204,8 @@ In a 100 mph wind the worst guy reaches about **734 lbf**: 5.4x margin on the st
 3. Drive the three guy anchors, then two temporary ones directly in line with the hinge bolt, one each side. Guy A, opposite the fall side, also anchors the winch.
 4. **Pull-test every guy anchor** along its guy line with a come-along and crane scale: **1000 lbf** for 5 minutes. It must not creep.
 5. With the pole down on a 2 ft trestle, fit the head. Lock it turned sideways so the brim clears the ground. Shut the gate and leave the rotor shorted.
-6. Raise it with an 8 ft gin pole at the base and a hand winch rated 1000 lb or more. The line pull starts at about 320 lbf. **The temporary lines on the hinge axis stop it falling sideways**; the normal guys go slack on the way up and won't. Don't lift it by hand.
-7. Pin the lower 16 mm bolt, then tension the guys as set out above. `guy_ring.dxf` (**10 mm**) is welded to the pole all round, both faces. Don't drill the pole for a bolt here: this is where it bends most.
+6. Raise it with an 8 ft gin pole at the base and a hand winch rated 1000 lb or more. The line pull starts at about 410 lbf. **The temporary lines on the hinge axis stop it falling sideways**; the normal guys go slack on the way up and won't. Don't lift it by hand.
+7. Pin the lower 16 mm bolt, then tension the guys as set out above. `guy_ring.dxf` (**10 mm**, three pieces) is welded to the pole and tees, both faces. Don't drill the pole for a bolt here: this is where it bends most.
 8. Cable leaves through a grommeted hole near the base, with a drip loop. Drive a ground rod and bond the pole to it.
 
 Keep everyone **35 ft back** while raising or lowering it, and whenever the rotor is free to turn. Lower it if winds over 55 mph are forecast, or when you'll be away.

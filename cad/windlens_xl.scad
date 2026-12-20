@@ -1,4 +1,4 @@
-// WindLens XL: FUTURE CONCEPT, not ready to build. parts: assembly, frame, pole_top
+// WindLens XL: FUTURE CONCEPT, not ready to build. parts: assembly, frame, pole_top, xl_base
 // two drums slit, opened and joined round three steel rings. mm. Axis = X, wind toward +X.
 part="assembly"; $fn=160;
 id=1161; wall=9; L=800; gap=12; bar_t=6.35; bar_w=38; rotor_x=270; mid_x=385; tip=20;
@@ -21,16 +21,25 @@ if(part=="assembly"){ shell(); frame(); rotor(); gen(); lip(); flare(); brimd();
 else if(part=="frame"){ frame(); rotor(); gen(); color("RoyalBlue") half_shell(-1); }
 else if(part=="chk") intersection(){ rotor(); union(){ gen(); frame(); shell(); } }
 
-// ---- 15 ft x 2.5 in pole with six long gussets, 1-1/2 x 1/4 in flat bar, from 2.30 m up to 110 mm below the top ----
+// ---- 15 ft x 2.5 in pole with three long I-gussets (1-1/2 x 1-1/2 x 1/4 in steel tee, stem to the pole), from 2.30 m up to 110 mm below the top ----
 pole_od=73; bar_h=38.1; bar_lo=2300; bar_hi=4462; guy_z=4100; guy_h=58;
 module xl_ring_2d() difference(){ union(){ circle(d=pole_od+30); for(a=[60,180,300]) rotate(a) hull(){ circle(r=30); translate([guy_h,0]) circle(r=17);} }
   circle(d=pole_od+.6); for(a=[60,180,300]) rotate(a) translate([guy_h,0]) circle(d=11);
-  for(a=[30:60:330]) rotate(a) translate([0,-3.5]) square([120,7]); }   // slots: bars run straight through
-module bars() for(a=[30:60:330]) rotate(a) translate([pole_od/2,3.175,0]) rotate([90,0,0]) linear_extrude(6.35)
-  polygon([[0,bar_lo],[4,bar_lo],[bar_h,bar_lo+150],[bar_h,bar_hi-60],[4,bar_hi],[0,bar_hi]]);
+  for(a=[0:120:240]) rotate(a) { translate([0,-3.5]) square([120,7]); translate([pole_od/2+bar_h-7,-20]) square([60,40]); } }   // slots: tees run straight through
+module bars() for(a=[0:120:240]) rotate(a) {
+  translate([pole_od/2,3.175,0]) rotate([90,0,0]) linear_extrude(6.35) polygon([[0,bar_lo],[4,bar_lo],[bar_h,bar_lo+150],[bar_h,bar_hi-60],[4,bar_hi],[0,bar_hi]]);
+  translate([pole_od/2+bar_h-6.35,0,0]) rotate([90,0,90]) linear_extrude(6.35) polygon([[-6,bar_lo+150],[6,bar_lo+150],[19,bar_lo+220],[19,bar_hi-100],[6,bar_hi-60],[-6,bar_hi-60],[-19,bar_hi-100],[-19,bar_lo+220]]); }
 module guys_() for(a=[60,180,300]) rotate(a) translate([guy_h,0,guy_z-4]) rotate([0,180-41,0]) cylinder(d=30,h=150,$fn=24);
 module pole() tube(pole_od/2-5.16,pole_od/2,4572);
 if(part=="pole_top"){ color("Silver") pole(); color("Orange") bars(); color("SteelBlue") translate([0,0,guy_z-5]) linear_extrude(10) xl_ring_2d();
   color("Black") for(a=[60,180,300]) rotate(a) translate([guy_h,0,guy_z-8]) rotate([0,180-41,0]) cylinder(d=6.35,h=1500,$fn=16); }
 else if(part=="chk_bars") intersection(){ bars(); union(){ guys_(); translate([0,0,guy_z-5]) linear_extrude(10) xl_ring_2d(); } }
 else if(part=="guy_ring_xl") xl_ring_2d();
+
+// ---- required concrete base, sized by soil (docs/roadmap.md). Shown: side x deep, 4 in above ground ----
+bs=762; bd=1067;
+module rebar() { for(x=[-1,1],y=[-1,1]) translate([x*(bs/2-90),y*(bs/2-90),-bd+80]) cylinder(d=12.7,h=bd-30); for(z=[-bd+110:300:30]) translate([0,0,z]) difference(){ cube([bs-160,bs-160,10],center=true); cube([bs-184,bs-184,12],center=true);} }
+if(part=="xl_base"){ color("Sienna") rebar();
+  for(i=[0:5]) rotate(i*60+30) translate([83.5,0,-210]) { color("Silver") cylinder(d=12.7,h=375,$fn=24); color("Black") cylinder(d=38,h=10,$fn=24); }
+  color("SteelBlue") translate([-120,-120,127]) cube([240,240,10]); color("Silver") translate([0,0,162]) tube(pole_od/2-5.16,pole_od/2,450);
+  color("LightGray",.3) translate([-bs/2,-bs/2,-bd]) cube([bs,bs,bd+102]); }

@@ -12,8 +12,9 @@ Only the generator's price was checked. Choose the generator and rotor first, si
 - 2.5 in Schedule 40 **black** pipe (2.875 in OD), threaded: one 10 ft and one 5 ft piece, plus one weldable steel coupling
 - Ground screw: American Ground Screw Model 3, 3 x 63 in (IM3316) + Model 5 flange, 3 in (IF53) + three set bolts; six M12 bolts, 12 nuts; 18 in square plate or paver under it in sand
 - Three 8 in helix x 66 in x 1 in rod guy anchors, galvanized (or Chance PS816); two 6 in x 48 in anchors for the temporary raising lines
-- `base_plate.dxf` (10 mm), two `base_ear.dxf` (8 mm), four `base_gusset.dxf` (6 mm), removable front gusset: `front_web.dxf` (8 mm), `front_foot.dxf` (10 mm), `pole_tab.dxf` (8 mm), four M12 bolts, one 6 x 91 x 200 mm back plate, `guy_ring.dxf` (10 mm); two 16 mm bolts
+- `base_plate.dxf` (10 mm), two `base_ear.dxf` (8 mm), four `base_gusset.dxf` (6 mm), removable front gusset: `front_web.dxf` (8 mm), `front_foot.dxf` (10 mm), `pole_tab.dxf` (8 mm), four M12 bolts, one 6 x 91 x 200 mm back plate, `guy_ring.dxf` (10 mm, three pieces); two 16 mm bolts
 - Guys: 60 ft of 3/16 in EHS 1x7 guy strand; six 3/16 in preformed guy grips; six heavy thimbles to suit; three 1/2 x 12 in eye-and-jaw forged turnbuckles; three 5/16 in and three 1/2 in forged shackles; galvanized safety wire; tension gauge or crane scale. Rope and clips for two side lines
+- Pole gussets: three 1-1/2 x 1-1/2 x 1/4 in steel tees, 7.1 ft each (needed later for the larger turbine)
 - 8 ft gin pole, hand winch (1000 lb or more), come-along, crane scale, ground rod
 
 **Lens**

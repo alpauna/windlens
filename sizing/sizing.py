@@ -60,6 +60,7 @@ M=sum(a for _,a,_ in m); print(f"Estimated head mass {M:.0f} kg, balance point {
 from math import atan2, cos
 MAST_T, GUY_H, GUY_R = 4.572, 4.10, 3.66          # pole, guy ring height, anchor distance (12 ft)
 HEAD_KG, PIPE_KG, PIPE_OD = 40, 39, 0.073
+TEE_KG, TEE_Z = 23, 3.38                           # long I-gussets welded to the pole
 GIN = 2.4                                         # gin pole, 8 ft
 hub = MAST_T + PIVOT_ARM + 0.07
 print(f"\nTest setup: barrel axis {hub:.2f} m ({hub/.3048:.1f} ft) up, guys at {GUY_H} m to anchors {GUY_R} m out")
@@ -81,9 +82,9 @@ for d in (4, 6, 8):
                      ("loose wet sand", 9e3*depth*15), ("loose sand", 17e3*depth*15), ("dense sand", 18e3*depth*30)):
         out.append(f"{name} {qh*A_h/4.448:.0f} lbf SF {qh*A_h/T:.1f}")
     print(f"  {d} in: " + " | ".join(out))
-down = 9.81*(HEAD_KG+PIPE_KG) + T*cos(atan2(GUY_R, GUY_H))
+down = 9.81*(HEAD_KG+PIPE_KG+TEE_KG) + T*cos(atan2(GUY_R, GUY_H))
 print(f"Push-down on the base at {V_SURVIVE:.0f} m/s: {down:.0f} N ({down/4.448:.0f} lbf) plus guy preload")
-M = 9.81*(HEAD_KG*hub + PIPE_KG*MAST_T/2); arm = GIN*GUY_R/sqrt(GIN**2+GUY_R**2)
+M = 9.81*(HEAD_KG*hub + PIPE_KG*MAST_T/2 + TEE_KG*TEE_Z); arm = GIN*GUY_R/sqrt(GIN**2+GUY_R**2)
 print(f"Raising: {M:.0f} N.m at the hinge -> winch line {M/arm:.0f} N ({M/arm/4.448:.0f} lbf) with a {GIN} m gin pole")
 
 # ---- pole joint: 10 ft + 5 ft, steel coupling, threaded then welded ----
@@ -102,6 +103,6 @@ worst = max(Hh, T0 + 2/3*Hh)                        # three equal guys, all stil
 vert = sin(atan2(GUY_H, GUY_R))
 print(f"\nGuys: pretension {T0:.0f} lbf = {T0/BREAK*100:.0f}% of breaking | allowed {.07*BREAK:.0f}-{.15*BREAK:.0f} lbf")
 print(f"  worst guy at {V_SURVIVE:.0f} m/s {worst:.0f} lbf, strand SF {BREAK/worst:.1f}, 1/2 in turnbuckle (2200 lb WLL) used {worst/2200*100:.0f}%")
-print(f"  push-down on base {9.81*(HEAD_KG+PIPE_KG)/4.448 + 3*T0*vert:.0f} lbf")
+print(f"  push-down on base {9.81*(HEAD_KG+PIPE_KG+TEE_KG)/4.448 + 3*T0*vert:.0f} lbf")
 for t in (6, 10):
     M = worst*4.448*vert*21.5; print(f"  guy ring {t} mm thick: bending {M/(50*t*t/6):.0f} MPa at the pole (mild steel yields near 250)")
