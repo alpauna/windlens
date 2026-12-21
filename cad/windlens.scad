@@ -1,6 +1,6 @@
 // WindLens parametric model. mm. Barrel axis = X, wind blows toward +X, Z up.
 // Choose a part:  openscad -D 'part="lip_segment"' -o lip.stl windlens.scad
-// 3D: assembly, section, lip_segment, yaw_unit, gen_mount, test_stand   2D (export .dxf): yaw_disc, deck, saddle, brim_sector, slat, stop_arm, gen_plate, gen_foot, base_plate, base_ear, base_gusset, pole_tab, front_web, front_foot, mast_gusset, stub_plate, stub_gusset, guy_ring
+// 3D: assembly, section, gate, track_corner, shoe, lip_segment, yaw_unit, gen_mount, test_stand   2D (export .dxf): yaw_disc, deck, saddle, brim_sector, slat, track_arc, track_gusset, drum_bracket, stop_arm, gen_plate, gen_foot, base_plate, base_ear, base_gusset, pole_tab, front_web, front_foot, mast_gusset, stub_plate, stub_gusset, guy_ring
 part = "assembly"; tilt = 0;
 gate = 0.0;            // 0 = open (stowed on top), 1 = shut
 
@@ -24,7 +24,11 @@ mast_l = 4572; guy_z = 4100; guy_r = 3660;   // 15 ft pole, 12 ft to anchors
  flange_pcd = 167; flange_n = 6; pole_gap = 25;   // under the pole, or its edge hits the flange bolts as it tilts
 pin_hi = 260; pin_lo = 60; flange_z = 84;   // top of flange: 60 in of the 63 in screw is buried
 /* gate */
-slat_n = 17; slat_p = 41; slat_w = 740; slat_t = 10; gate_x = -82; bend = 60;
+slat_n = 17; slat_p = 41; slat_l = 696; slat_t = 10; gate_x = -82; bend = 60;
+// track: two 1 in x 18 ga flats, 1/2 in apart, closed on the outside by a 1/2 in x 18 ga strip
+tk_t = 1.2; tk_w = 25.4; tk_g = 12.7; tk_y = 376;        // tk_y: inner face of the side strip
+drum_d = 200; sh_z = deck_z-15-drum_d/2; sh_x = gate_x+drum_d/2;   // torsion shaft under the front, a cable drum each side
+shoe_l = 28; shoe_t = 9; shoe_out = 23; belt_y = 300;  // printed end shoes; 1 in belts from belt_y to belt_y+25
 frame_x = [pivot_x-170-9-24, pivot_x+170+9];   // outer faces of the two saddles
 
 ri = barrel_od/2 - wall; ro = barrel_od/2;
@@ -101,9 +105,21 @@ module brim_sector_2d() difference() {              // 6 off, butt joints over s
   for (a=[4,18,30,42,56]) rotate(a) translate([exit_r+14,0]) circle(d=5.2,$fn=24);
 }
 module slat_2d() difference() {                     // web of 40x10x1.5 aluminium channel
-  square([slat_w,40]);
-  for (i=[0:6]) translate([65+i*(slat_w-130-60)/6,14]) hull(){ translate([6,6]) circle(r=6,$fn=24); translate([54,6]) circle(r=6,$fn=24);}
+  square([slat_l,40]);
+  for (i=[0:6]) translate([65+i*(slat_l-130-60)/6,14]) hull(){ translate([6,6]) circle(r=6,$fn=24); translate([54,6]) circle(r=6,$fn=24);}
+  for (x=[10, slat_l-10]) translate([x,20]) circle(d=4.5,$fn=24);                         // shoe screws
+  for (x=[slat_l/2-belt_y-12.5, slat_l/2+belt_y+12.5]) translate([x,20]) circle(d=4.9,$fn=24);  // 3/16 belt rivets
 }
+// slat in its own frame: length on X, travel on Y, Z+ = web side, toward the drum (and the inside of the bend)
+module slat3d() { color("Goldenrod") translate([-slat_l/2,-20,0]) difference() { union() { translate([0,0,3.5]) linear_extrude(1.5) slat_2d(); for (y=[0,38.5]) translate([0,y,-5]) cube([slat_l,1.5,10]); } }
+  color("Teal") for (m=[0,1]) mirror([m,0,0]) translate([belt_y,-20.5,5]) cube([25,41,1.5]);        // webbing belt
+  color("Ivory") for (m=[0,1]) mirror([m,0,0]) shoe(); }
+module shoe() {                                      // print in ASA, 2 off per slat, one #8 or M4 screw each
+  translate([slat_l/2,0,0]) rotate([0,90,0]) linear_extrude(shoe_out) hull() for (y=[-1,1]) translate([0,y*(shoe_l-shoe_t)/2]) circle(d=shoe_t,$fn=32);
+  difference() { translate([slat_l/2-20,-18,-4.5]) cube([20.01,36,8]); translate([slat_l/2-10,0,-6]) cylinder(d=3.3,h=12,$fn=16); } }
+module track_2d() {   // corner piece of the side strip: cut from 18 ga sheet, also the form to wrap the flats round
+  difference() { circle(r=bend+tk_g/2,$fn=180); circle(r=bend-tk_g/2,$fn=180); translate([-200,-200]) square([400,200]); translate([-200,-1]) square([200,201]); } }
+module track_gusset_2d() polygon([[0,0],[45,0],[0,45]]);   // 3 mm, fills the inside corner of the support tubes
 
 // ---------- assembly bits ----------
 module barrel() color("RoyalBlue",0.9) ax() tube(ri,ro,barrel_l);
@@ -164,19 +180,36 @@ module on_track(s) {
   else if (s < up+arc) translate([gate_x+bend,0,zc]) rotate([0,(s-up)/arc*90,0]) translate([-bend,0,0]) children();
   else translate([gate_x+bend+s-up-arc,0,zc+bend]) rotate([0,90,0]) children();
 }
-module curtain() color("Goldenrod") for (i=[0:slat_n-1])
-  on_track((1-gate)*(slat_n*slat_p+8) + i*slat_p + 20)
-    rotate([90,0,90]) translate([-slat_w/2,-20,-slat_t/2]) difference() { linear_extrude(slat_t) slat_2d(); translate([-1,1.5,1.5]) cube([slat_w+2,37,20]); }
-module tracks() color("DarkSlateGray") for (m=[0,1]) mirror([0,m,0]) translate([0,slat_w/2-12,0]) {
-  translate([gate_x-12,8,deck_z-20]) cube([24,16,352-deck_z+20]);
-  translate([gate_x+bend,8,352]) rotate([-90,0,0]) rotate([0,0,180]) rotate_extrude(angle=90) translate([bend-12,0]) square([24,16]);
-  translate([gate_x+bend,8,352+bend-12]) cube([735,16,24]);
-  // box frame: uprights run from the bottom rail to the top rail
-  for (x=frame_x) translate([x,8,deck_z]) cube([24,16,352+bend-deck_z]);
-  translate([gate_x,8,deck_z]) cube([frame_x[1]-gate_x+24,16,24]);
+module curtain() for (i=[0:slat_n-1])
+  on_track((1-gate)*(slat_n*slat_p+8) + i*slat_p + 20) rotate([90,0,90]) slat3d();
+// track pieces as [offset toward the outside of the bend from the slot centre, thickness, y from, y to]
+tk_parts = [[-tk_g/2-tk_t, tk_t, tk_y+tk_t-tk_w, tk_y+tk_t], [tk_g/2, tk_t, tk_y+tk_t-tk_w, tk_y+tk_t], [-tk_g/2, tk_g, tk_y, tk_y+tk_t]];
+tk_top = 352+bend; tk_run = 735; ty = tk_y+tk_t;   // ty: outside face of the track, where the support tubes sit
+module track_side(cut=false) for (k=[0:2]) let(p=tk_parts[k]) if (!(cut && k==1)) {
+  translate([gate_x-p[0]-p[1],p[2],deck_z]) cube([p[1],p[3]-p[2],352-deck_z]);
+  translate([gate_x+bend,0,352]) rotate([-90,0,0]) rotate([0,0,180]) translate([0,0,p[2]]) rotate_extrude(angle=90) translate([bend+p[0],0]) square([p[1],p[3]-p[2]]);
+  translate([gate_x+bend,p[2],tk_top+p[0]]) cube([tk_run,p[3]-p[2],p[1]]); }
+module track_frame() {
+  translate([gate_x-12.5,ty,deck_z]) cube([25,25,tk_top+12.5-deck_z]);                  // front post
+  translate([gate_x-12.5,ty,tk_top-12.5]) cube([bend+tk_run+12.5,25,25]);                // top rail
+  translate([gate_x+12.5,ty,tk_top-12.5]) rotate([90,0,0]) rotate([0,0,-90]) translate([0,0,-3]) linear_extrude(3) track_gusset_2d();
+  for (x=frame_x) translate([x,ty,deck_z]) cube([24,25,tk_top-12.5-deck_z]);              // uprights
+  translate([gate_x-12.5,ty,deck_z]) cube([frame_x[1]-gate_x+24+12.5,25,25]); }           // bottom rail
+module drum_bracket_2d() difference() {   // 6 mm, 2 off: welded under the bottom rail, outside the track
+  translate([gate_x-12.5,0]) square([drum_d+45, deck_z-(sh_z-drum_d/2-45)]);
+  translate([sh_x,deck_z-sh_z]) circle(d=26,$fn=48);
+  for (a=[45,135,225,315]) translate([sh_x,deck_z-sh_z]) rotate(a) translate([50.5,0]) circle(d=14,$fn=24); }   // UCF205-16 1 in 4-bolt flange bearing, 71.4 mm bolt square: check yours
+module spring_unit() {
+  bz = sh_z-drum_d/2-45;                                                                    // lower cross tube
+  color("DarkSlateGray") { for (m=[0,1]) mirror([0,m,0]) translate([0,ty+25,deck_z]) rotate([90,0,0]) mirror([0,1,0]) linear_extrude(6) drum_bracket_2d();
+    translate([sh_x-12.5,-ty-25,bz]) cube([25,2*ty+50,25]); translate([sh_x-3,-170,bz+25]) cube([6,40,sh_z-bz-35]); }  // spring anchor plate
+  color("Silver") translate([sh_x,-ty-60,sh_z]) rotate([-90,0,0]) cylinder(d=25.4,h=2*ty+120);    // 1 in shaft
+  color("DimGray") for (m=[0,1]) mirror([0,m,0]) { translate([sh_x,tk_y-20,sh_z]) rotate([-90,0,0]) cylinder(d=drum_d,h=16); translate([sh_x,ty+31,sh_z]) rotate([-90,0,0]) cylinder(d=90,h=22); }
+  color("OrangeRed") translate([sh_x,-150,sh_z]) rotate([-90,0,0]) tube(14,26,300);                // torsion spring
+  color("Black") for (m=[0,1]) mirror([0,m,0]) translate([gate_x,tk_y-12,sh_z]) cylinder(d=3.2,h=deck_z-sh_z+25); }   // 1/8 in cables into the track
+module tracks() { spring_unit(); for (m=[0,1]) mirror([0,m,0]) { color("SlateGray") track_side(); color("DarkSlateGray") track_frame(); }
   // cross tubes, bolted to the saddle faces, carry the whole gate frame
-  for (x=frame_x) translate([x,-(slat_w/2-12),deck_z]) cube([24,slat_w/2-4,24]);
-}
+  color("DarkSlateGray") for (x=frame_x) translate([x,-ty,deck_z]) cube([24,2*ty,24]); }
 module wind_sensors() translate([650,300,0]) { color("DarkSlateGray") cylinder(d=20,h=760);
   color("Black") translate([0,0,760]) { cylinder(d=40,h=45); for (a=[0,120,240]) rotate(a) translate([55,0,35]) sphere(d=38); translate([0,0,-60]) { translate([-70,-10,0]) cube([150,20,8]); translate([60,-2,0]) cube([60,4,60]);} } }
 module yaw_unit() translate([pivot_x,0,deck_z]) {
@@ -286,5 +319,14 @@ else if (part=="deck") deck_2d();
 else if (part=="saddle") saddle_2d();
 else if (part=="brim_sector") brim_sector_2d();
 else if (part=="slat") slat_2d();
+else if (part=="track_arc") track_2d();
+else if (part=="drum_bracket") drum_bracket_2d();
+else if (part=="track_gusset") track_gusset_2d();
+else if (part=="shoe") translate([-slat_l/2,0,0]) shoe();
+else if (part=="gate") { curtain(); tracks(); %barrel(); }
+else if (part=="gate_rear") { curtain(); tracks(); }
+else if (part=="track_corner") intersection() { union() { curtain(); for (m=[0,1]) mirror([0,m,0]) { color("SlateGray") track_side(true); color("DarkSlateGray") track_frame(); } }
+  translate([gate_x-60,240,240]) cube([260,200,260]); }
+else if (part=="chk_gate") intersection() { curtain(); union() { for (m=[0,1]) mirror([0,m,0]) { track_side(); track_frame(); } barrel(); lip(); bands(); cradle(); wind_sensors(); gen_mount(); } }
 
 echo(leg_length=leg_r1-leg_r0, plate_behind_front=plate_x, blockage_pct=100*4*angle_w*(ri-gen_d/2)/(PI*(ri*ri-gen_d*gen_d/4)));

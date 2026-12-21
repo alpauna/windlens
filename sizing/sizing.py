@@ -50,6 +50,20 @@ for name,od,w,fy in (("3in Sch 40 pipe (3.5 OD x .216)",.0889,.00549,241e6),
 w,h = .70,.62
 for v in (15,25,45):
     print(f"Gate slide friction at {v} m/s (mu .2, shut): {.2*.5*RHO*v*v*w*h:.0f} N")
+# torsion spring on a shaft under the front, 1/8 in cable to each side of the bottom slat, like a garage door
+travel, F_shut = .705, 60.                         # gate travel (m), total pull wanted when shut (N)
+print("Torsion spring: rate needed for 60 N shut, by drum size and preload")
+for dd in (.15, .20, .25):
+    t = travel/(pi*dd)
+    for n0 in (2, 3):
+        k = F_shut*dd/2/n0
+        print(f"  {dd*1000:.0f} mm drums: {t:.2f} turns of travel | preload {n0} turns: {k:.2f} N.m/turn ({k*8.85:.0f} in-lb/turn), {F_shut*(n0+t)/n0:.0f} N when open")
+F_open = F_shut*(2+travel/(pi*.2))/2
+print(f"  winch must pull about {F_open:.0f} N plus friction; magnet latch (25 N x 8) holds {25*8/F_open:.1f}x that")
+# track: 18 ga flat as a ledge, shoes pressed on it by the wind on the shut gate
+Fg = 1.2*.5*RHO*45**2*.70*.62*(1-.17)          # 17% of each slat is slots
+per = Fg/2/17; Mflat = per/28*13               # N.mm per mm of flat, load 13 mm from the welded edge
+print(f"Track at 45 m/s: {Fg:.0f} N on the gate, {per:.0f} N per shoe, 18 ga flat {Mflat/(1.2**2/6):.0f} MPa (mild steel yields near 250)")
 p = 9.525; N=80; pd = p/sin(pi/N)
 print(f"\nYaw: #35 chain, {N} links on ring PD {pd:.1f} mm; 10T drive = 8:1, 20T sensor = 4:1 (680 deg = {680*4/360:.1f} pot turns)")
 print(f"Cell: 6 N.m gearmotor -> {6*8:.0f} N.m at mast, chain pull {48/(pd/2000):.0f} N; 5.6 rpm -> {5.6/8*6:.1f} deg/s")

@@ -224,7 +224,45 @@ Every output off is the safe state, so a power cut, crash or cut cable shuts it 
 The rpm limits are low because the blades below have no published maximum. Raise `rpmClose` and `rpmTrip` in `control.h` only with a real rating in hand. They cap output in strong wind: at 85 rpm per m/s, 1000 rpm is about 12 m/s (26 mph).
 
 ### Gate
-Seventeen slotted aluminium channel slats on two webbing belts run in side tracks in front of the lip and stow on top of the drum. Springs pull it **shut**; a winch pulls it open until a latch catches, held by a small electromagnet. The winch then pays its cord back out, and the rotor stays braked until switches prove both steps. Losing power releases the latch. Close early: sliding friction rises from about 12 N at 15 m/s to 108 N at 45 m/s, so use springs of at least 60 N total at the shut end.
+Seventeen slotted aluminium channel slats on two webbing belts run in side tracks in front of the lip and stow on top of the drum. A torsion spring pulls it **shut**; a winch pulls it open until a latch catches, held by a small electromagnet. The winch then pays its cord back out, and the rotor stays braked until switches prove both steps. Losing power releases the latch.
+
+![gate](cad/out/gate.png)
+
+**Slats.** 40 x 10 x 1.5 mm aluminium channel, 696 mm long (`slat.dxf`). The flat web faces the drum and the legs face the wind. Seven slots in each slat (about 17% open) drain rain and let snow fall through when the gate is stowed on top, and take some load off a shut gate. The rotor is shorted whenever the gate is shut, so the air that leaks through doesn't matter.
+
+**Belts.** Two 1 in polyester webbing belts run across the back of the slats, 300 mm out from the centre each side, with one 3/16 in aluminium rivet and a backing washer per slat. Melt the rivet holes with a hot nail so the webbing can't fray. Use polyester, not nylon, because nylon stretches when wet. The belts are the hinges: they sit on the inside of the bend, so the slats fan open going round it instead of pinching. Leave about 150 mm of belt past the top slat for the winch cord.
+
+**Shoes.** A straight 40 mm slat can't turn a 60 mm radius corner inside a 1/2 in slot: it would need a corner of about 160 mm radius. So the slats stop short of the track, and a printed ASA shoe (`shoe.stl`, 2 per slat, 100% infill) pushes into each channel end, held by one #8 or M4 screw. Only the shoe's rounded 28 x 9 mm head runs in the slot. It turns the corner with about 2.4 mm to spare, and the aluminium never touches the steel.
+
+### Tracks
+![track corner](cad/out/track_corner.png)
+![track section](cad/out/track_section.png)
+
+Each track is built **from flat stock and welded**, with no bent tube:
+- Two **1 in x 18 ga** flats, bent the easy way round the corner, held **1/2 in apart** by a **1/2 in x 18 ga** strip along their outer edges. That makes a U with the slot facing the gate.
+- The side strip is straight on the two runs. Bending a 1/2 in strip edgeways round a 60 mm radius would buckle it, so cut the corner piece from 18 ga sheet (`track_arc.dxf`). It also serves as the form: tack it in, then wrap the inner flat round its inside edge and the outer flat round its outside edge, tacking as you go.
+- Weld short stitches on the **outside corners only**, and grind off anything that shows inside the slot. Line both inside faces with 1 in UHMW tape.
+- The track runs down the front, round the corner and 735 mm back along the top, about 1.6 m per flat.
+- It is backed by the **25 mm square tube** frame, all straight pieces: a front post, a top rail, uprights at the saddles and a bottom rail. Where the post meets the rail, a 3 mm `track_gusset.dxf` fills the inside corner and carries the curved part.
+
+At 100 mph the wind puts about 536 N on the shut gate: 16 N per shoe, and only about 31 MPa in the 18 ga flat. The tube frame takes the rest.
+
+### Spring
+It works like a garage door, but pulls the gate **down**. A torsion spring sits on a **1 in shaft** under the front of the frame. The shaft runs in two flange bearings on `drum_bracket.dxf` plates (6 mm), with an **8 in (200 mm) cable drum at each end**. A **1/8 in cable** runs from each drum straight up into the bottom of each track to the bottom slat's shoe. Opening the gate pays the cable out and winds the spring. Because both drums are on one shaft, both sides pull equally, and the gate can't rack in its tracks.
+
+Large drums suit a spring that is stronger than this needs. The whole travel is only about 1.1 turns on 200 mm drums, so the pull rises little between shut and open:
+
+| Drum | Travel | Preload | Spring rate needed | Pull when shut / open |
+|---|---|---|---|---|
+| 150 mm | 1.5 turns | 3 turns | 13 in-lb per turn | 60 / 90 N |
+| **200 mm** | **1.1 turns** | **3 turns** | **18 in-lb per turn** | **60 / 82 N** |
+| 200 mm | 1.1 turns | 2 turns | 27 in-lb per turn | 60 / 94 N |
+| 250 mm | 0.9 turns | 3 turns | 22 in-lb per turn | 60 / 78 N |
+
+- **Get the spring's rate before buying drums.** Garage-door springs are listed by wire size, inside diameter and length, or by "inch-pounds per turn". The drum size follows from that: drum radius = rate x preload turns / 60 N.
+- With a 3 N.m winch, keep the spool under 25 mm radius to pull about 95 N. The latch holds about twice the open pull.
+- Close early. Sliding friction on the shut gate rises from about 12 N at 15 m/s to 108 N at 45 m/s, and the spring must win at the start of every close.
+- **Wind the spring with proper winding bars**, never screwdrivers, and with the gate shut and the cables slack. Even a small torsion spring hurts badly if it gets away.
 
 ### Cable twist
 The motor is at the mast, not on the tail. A motorised tail only steers while wind is blowing, and can't hold a heading or reliably drive the barrel the long way round. The tail fin stays, fixed, to ease the load on the motor.
@@ -268,7 +306,7 @@ Buy **pipe**, not tube: "3 in" tube with a 0.120 in wall is weaker than 2.5 in S
 4. Print 12 lip segments in ASA, standing on the skirt, 4 walls, 30% infill. Try one on the drum first: if the rim is fatter than the wall, change the skirt. Join with 6 mm dowels and ASA slurry, smooth, paint. Leave the slotted screws slightly loose for expansion.
 5. Cone: **ten** 10 in × 18 in flashing strips, overlapped. (Eight can't reach round a 29 in opening.) Add the brim in six sectors with splice plates, notched for the tail boom.
 6. Build the yaw unit on the bench. The steel disc needs a welded collar no wider than 132 mm; a stock floor flange blocks the lock pin. Pin one chain link to the disc.
-7. Fit the gate frame and gate. Add a drain hole at the drum's low point.
+7. Weld the gate frame and tracks (see Tracks), rivet the belts, fit the shoes, then the shaft, drums, cables and spring. Add a drain hole at the drum's low point.
 8. Find the balance point with everything fitted, then place the saddles.
 
 ## Commissioning: in this order, rotor blades OFF until step 5

@@ -23,10 +23,12 @@ Only the generator's price was checked. Choose the generator and rotor first, si
 - Three 40 mm steel bands
 
 **Gate**
-- 17 slats: 40 x 10 x 1.5 mm aluminium channel, 740 mm long, slotted (`slat.dxf`)
-- U-channel with UHMW liner for tracks; 25 mm square tube frame; two polyester webbing belts
-- Constant-force springs, 60 N total or more when shut
-- 12 V winch gearmotor, about 3 N.m; cord; spool with a paid-out switch
+- 17 slats: 40 x 10 x 1.5 mm aluminium channel, 696 mm long, slotted (`slat.dxf`); 34 printed ASA shoes (`shoe.stl`), 34 #8 or M4 x 10 screws
+- Two 1 in polyester webbing belts, about 1 m each; 34 3/16 in aluminium rivets with backing washers
+- Tracks: about 6.4 m of 1 in x 18 ga flat, 3 m of 1/2 in x 18 ga strip, two `track_arc.dxf` (18 ga), two `track_gusset.dxf` (3 mm); 1 in UHMW tape, about 7 m
+- Frame: 25 mm square tube, about 10.5 m, all straight cuts (posts, rails, uprights, two cross tubes and the lower spring tube)
+- Spring: one torsion spring (rate per the table in the README), 1 in steel shaft about 900 mm, two 1 in 4-bolt flange bearings (UCF205-16, 71.4 mm bolt square), two 8 in cable drums or single-groove pulleys with a 1 in bore, 1/8 in galvanised cable about 3 m with ferrules, winding bars; two `drum_bracket.dxf` (6 mm)
+- 12 V winch gearmotor, about 3 N.m, spool radius 25 mm or less; cord; paid-out switch
 - 12 V electromagnet, about 25 N, on a lever latch of about 8:1
 
 **Yaw and mast**
